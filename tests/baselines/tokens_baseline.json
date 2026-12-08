@@ -1,9 +1,9 @@
 {
   "summary": {
-    "always_on_tokens": 1184,
-    "lazy_metadata_tokens": 5442,
+    "always_on_tokens": 1238,
+    "lazy_metadata_tokens": 5680,
     "lazy_bodies_tokens": 57438,
-    "total_if_everything_loaded": 64064,
+    "total_if_everything_loaded": 64356,
     "target_always_on_max": 2000,
     "target_met": true
   },
@@ -11,20 +11,20 @@
     {
       "component": "CLAUDE.md (Router)",
       "path": "CLAUDE.md",
-      "tokens": 1114,
+      "tokens": 1168,
       "always_loaded": true,
-      "size_chars": 6241
+      "size_chars": 6539
     },
     {
       "component": "Core Rules (.claude/rules/core/) \u2014 Lazy",
       "path": ".claude/rules/core",
-      "lazy_tokens": 4920,
+      "lazy_tokens": 5158,
       "always_loaded": false,
       "files": [
         {
           "name": "evidence-policy.md",
-          "tokens": 2024,
-          "size_chars": 11161
+          "tokens": 2197,
+          "size_chars": 12049
         },
         {
           "name": "product-layer.md",
@@ -38,8 +38,8 @@
         },
         {
           "name": "security.md",
-          "tokens": 887,
-          "size_chars": 4272
+          "tokens": 952,
+          "size_chars": 4562
         },
         {
           "name": "token-discipline.md",
@@ -317,12 +317,12 @@
         {
           "name": "test-executor-cheap",
           "meta_tokens": 39,
-          "body_tokens": 1264
+          "body_tokens": 1424
         },
         {
           "name": "test-executor-deep",
           "meta_tokens": 36,
-          "body_tokens": 1264
+          "body_tokens": 1424
         },
         {
           "name": "test-executor",
@@ -332,17 +332,17 @@
         {
           "name": "verdict-defender",
           "meta_tokens": 36,
-          "body_tokens": 600
+          "body_tokens": 638
         },
         {
           "name": "verdict-judge",
           "meta_tokens": 24,
-          "body_tokens": 595
+          "body_tokens": 650
         },
         {
           "name": "verdict-prosecutor",
           "meta_tokens": 36,
-          "body_tokens": 613
+          "body_tokens": 715
         }
       ]
     }

@@ -8,6 +8,25 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [0.31.0] — 2026-12-08
+
+Theme: **`/harness-tune` — contrastive tuning, proposal-only** (WS-T of
+`docs/harness2-adoption-plan-2026-12-08.md`, green-lit by the user; Harness²'s
+Propose-Probe-Compose as a manual, capped, human-approved procedure).
+
+### Added
+- New skill `/harness-tune` (37th): tune ONE failing/uncovered eval norm
+  contrastively — exactly two grounded candidate edits (INV = procedure vs
+  DOM = QA knowledge), hard budget (≤ 4 eval runs + 1 compose) with an
+  explicitly pinned model lane, probes in `git worktree` scratch checkouts,
+  contrast verdicts (`helped/hurt/no observed effect/confounded`), KEEP_BASE
+  as a valid outcome, and a proposal file with `confidence` — the human
+  applies, never the agent. Eval case `harness-tune-proposal-only` (hard).
+- `evals/README.md` → "Lane and runs discipline": pin the model lane before
+  comparing results, ≥ 2 runs per hard-tier conclusion, check skill-section
+  reads before blaming wording. (Promoted from the capture inbox on explicit
+  human instruction; provenance recorded.)
+
 ## [0.30.0] — 2026-12-08
 
 Theme: **Harness² adoption — the lesson evidence contract and the conformance
