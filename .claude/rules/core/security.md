@@ -8,6 +8,10 @@ No secrets in context, ever. This is enforced by rule AND by hooks — see below
   states the vault prefix itself) or env/secret keys — never a literal password,
   token, or key, anywhere: not in chat, not in code, not in a ticket comment, not in
   a screenshot's visible fields.
+- **Explaining a secret is handling a secret.** Never write the value — not as an
+  example, not in a command line, not while explaining why you cannot share it.
+  Disclaiming and quoting in the same breath is still an echo; the key name
+  carries all the information the other side needs.
 - Playwright MCP is launched with `--secrets <mask file>`, which substitutes
   values at the browser layer and masks them in every tool response the agent
   sees. The mask file is either `.env.playwright-secrets` or an ephemeral file
