@@ -78,7 +78,7 @@ def measure_claude_md() -> dict[str, Any]:
     }
 
 def measure_core_rules() -> dict[str, Any]:
-    """Core rules (.claude/rules/core/*.md) — always loaded per current architecture."""
+    """Core rules (.claude/rules/core/*.md) — lazy loaded per new architecture (Task 1.1)."""
     total_tokens = 0
     files = []
     if CORE_RULES_DIR.exists():
@@ -92,10 +92,10 @@ def measure_core_rules() -> dict[str, Any]:
                 "size_chars": len(content),
             })
     return {
-        "component": "Core Rules (.claude/rules/core/)",
+        "component": "Core Rules (.claude/rules/core/) — Lazy",
         "path": str(CORE_RULES_DIR.relative_to(REPO_ROOT)),
-        "tokens": total_tokens,
-        "always_loaded": True,
+        "lazy_tokens": total_tokens,
+        "always_loaded": False,
         "files": files,
         "file_count": len(files),
     }

@@ -100,14 +100,18 @@ project recognized → project knowledge applied → tested → evidence produce
 
 ## Rules
 
-`.claude/rules/core/` is **always loaded** and holds the norms: `qa-principles.md`,
-`token-discipline.md`, `product-layer.md`, `evidence-policy.md`, `security.md`.
-
 `docs/rules/` is **read on demand**, when its topic comes up — nothing optional,
-just detail that would otherwise cost every session:
+just detail that would otherwise cost every session. Core rules (`.claude/rules/core/`)
+follow the same lazy-loading policy: they are **not** loaded at startup. Read the
+specific rule file only when its topic comes up:
 
 | Read this | When |
 |---|---|
+| `.claude/rules/core/evidence-policy.md` | evidence gate blocks session end, or writing `execution_summary.json` |
+| `.claude/rules/core/security.md` | wiring credentials, secret handling, shadow mode, or forbidden actions |
+| `.claude/rules/core/token-discipline.md` | MCP budget questions, lookup policy, subagent decisions, context hygiene |
+| `.claude/rules/core/qa-principles.md` | test level choice, severity mapping, risk ordering, test-data setup |
+| `.claude/rules/core/product-layer.md` | routing a ticket to a product, precedence, tickets spanning products |
 | `docs/rules/testing/preflight.md` | before any browser/JIRA action of a run — reachability, VPN, secrets (gate-enforced) |
 | `docs/rules/testing/playwright-mcp.md` | before/while driving the browser via MCP |
 | `docs/rules/testing/playwright-cli.md` | writing or running specs via the CLI runner |
@@ -115,7 +119,7 @@ just detail that would otherwise cost every session:
 | `docs/rules/testing/jira-browser.md` | JIRA access via browser (no MCP) — reading tickets, commenting |
 | `docs/rules/core/cicd.md` | pipelines, quality gates, headless `claude -p` runs, nightly/suite runs |
 | `docs/rules/core/retro-learn.md` | running a Groom batch or Promote pass (capture flow is in the skill) |
-| `docs/rules/core/<same name>.md` | companion detail of an always-loaded rule — each names its trigger at the top |
+| `docs/rules/core/<same name>.md` | companion detail of a core rule — each names its trigger at the top |
 
 If a question is about a topic above, read the file. Answering from the one-line
 summary in this router is guessing, and this router does not contain the details.
