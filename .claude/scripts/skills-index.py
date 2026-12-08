@@ -79,7 +79,8 @@ def scan_skills() -> dict[str, dict]:
         tools = meta.get("tools", "")
         license_ = meta.get("license", "")
         
-        # Build metadata record
+        # Build metadata record - use only skill name for token efficiency (description in body)
+        name_desc = skill_name
         skills[name] = {
             "name": skill_name,
             "dir": name,
@@ -87,7 +88,7 @@ def scan_skills() -> dict[str, dict]:
             "tools": tools,
             "license": license_,
             "file": str(skill_md.relative_to(REPO_ROOT)),
-            "meta_tokens": estimate_tokens(f"{skill_name} {description} {tools}"),
+            "meta_tokens": estimate_tokens(name_desc),
             "body_tokens": estimate_tokens(body),
         }
     
