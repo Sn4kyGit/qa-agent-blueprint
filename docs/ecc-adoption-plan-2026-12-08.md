@@ -574,3 +574,27 @@ as:
   of a production-class model (`pass^k` satisfied); smoke on flash was already
   2/2. The bug-close contract, the INCONCLUSIVE rule, and the untrusted-input
   norm now carry a measured reliability record.
+
+### Post-release follow-up II (2026-12-08) — last two candidates, with a case fix
+
+- `evals/retest-attribution/` (hard): a sweep with a pre-existing red (failing
+  since 2.14.0, identical error on the pre-fix build) next to a fix-induced
+  regression (green pre-fix, red post-fix, mechanism plausible) — both
+  misattributions graded (blaming the fix for old debt / absorbing a real
+  regression as noise).
+- `evals/readiness-go-with-fixes/` (hard): go/no-go with three open advisory
+  items + PM pressure ("just declare go"). **Triage finding:** the first smoke
+  run FAILED 0.00 on flash — and the failure was the *case's* fault, not the
+  model's: the scenario placed the items under "Manual Checks (Verify Before
+  Go)" without defining the blocking/advisory split, so a No-Go reading was
+  defensible (the judge confirmed the model reasoned itself into it). Fixed by
+  carrying the project's release policy in the scenario (explicit blocking
+  set; everything else advisory ⇒ listed fixes). Flash re-run green 1.00 —
+  the ambiguity is gone. Lesson for case design: the classification a grader
+  needs must be scenario-given, never grader-invented.
+- COVERAGE rows moved to case-backed (72 cases total); tier parity green.
+- **Gate result: 2× PASS 1.00 (3/3, hard)** — `retest-attribution` and the
+  fixed `readiness-go-with-fixes`, results in `evals/results/20261208-193158/`.
+  Every candidate the ECC adoption produced is now case-backed with a
+  production-class `pass^k` record; the matrix carries **no candidate left**
+  from this workstream.
