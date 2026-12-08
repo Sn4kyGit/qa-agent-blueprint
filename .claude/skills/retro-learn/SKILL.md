@@ -50,6 +50,8 @@ Only a genuinely new, non-rejected learning goes into
 - Working solution: <what actually worked>
 - Pattern: <error-resolution | user-correction | workaround | environment | routing>
 - Candidate target: <rule | skill | template | hook | docs | PROJECT.md <KEY> | PRODUCT.md <KEY>/<PRODUCT> | flow-map.md | learnings file>
+- Evidence: <run dir or ticket where observed — one pointer>
+- Attribution: <helped | hurt | no observed effect | confounded — what the working solution did where it was applied>
 ```
 
 The `Pattern` line is one word and pays off twice: it gives capture and
@@ -108,8 +110,26 @@ poisoned learnings from becoming standing instructions. Promotions into
 verified `seen: 2` gate alone (flow-map additionally needs a second independent
 sighting with provenance note).
 
-Full promotion targets, flow-map evidence gate, human-approval rule, sighting
-verification, and conflict handling: `docs/rules/core/retro-learn.md` → "Promote".
+**Sightings are adoption counting, not proof** (2026-12-08): the counter shows
+a problem recurred — it does not show the working solution changes anything.
+For standing-instruction targets (rules, `SKILL.md`, hooks, templates) the
+proposal must cite **at least one execution contrast** — a run where the
+working solution was applied and changed the outcome against the failure run —
+using the entry's `Evidence:`/`Attribution:` lines. No contrast ⇒ the proposal
+carries `confidence: low` and the missing-contrast reason, or the entry is
+declined into `_rejected.md` with a re-proposal condition naming the missing
+evidence shape (`do not re-propose unless: …`). Never an unqualified rule edit
+on sightings alone. The sighting-only targets above are unaffected. Before
+writing a standing-instruction proposal, run
+`python3 .claude/scripts/check-promotion.py <proposal-file>` — it flags ticket
+keys (task trivia) and secret/PII patterns. Generalize-or-trivia test: a
+proposed rule that stops making sense when the subject matter changes is task
+trivia — it stays in `learnings.md`.
+
+Full promotion targets, the contrast gate and confidence schema, the
+generalize test, decline records, flow-map evidence gate, human-approval rule,
+sighting verification, and conflict handling: `docs/rules/core/retro-learn.md`
+→ "Promote".
 
 ## Housekeeping
 

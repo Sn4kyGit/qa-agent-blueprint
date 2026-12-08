@@ -46,7 +46,10 @@ enforced mechanically:
   `learnings` (`.claude/rules/core/evidence-policy.md`).
 - The SessionStart hook reports how many ungroomed entries sit in
   `memory/learnings/_inbox.md`, so a backlog cannot accumulate quietly.
-- `/retro-learn` promotes anything seen twice, and routing corrections improve the
+- `/retro-learn` promotes anything seen twice — and, for standing instruction
+  (rules/skills/hooks/templates), only with a cited execution contrast
+  (`confidence` in the proposal, or a recorded decline; sightings alone are
+  adoption counting, not proof) — and routing corrections improve the
   product registry (`.claude/rules/core/product-layer.md`).
 
 ## Why there is no memory server

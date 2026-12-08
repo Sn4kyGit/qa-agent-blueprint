@@ -21,6 +21,17 @@ added without a decision, or a decision was never wired up.
 | `playwright` | The agent cannot test a web UI without a browser | Contract: name + `--secrets` + `--output-dir` + `--image-responses omit`; the rest is preference (`.playwright-mcp.config.json`) |
 | `atlassian` | Tickets in, results out — the entire premise is ticket-driven | Cloud: remote server, OAuth 2.1 — default v2 URL (discovery/execute meta-tools), NEVER `?tools=all` (flat list = the whole Atlassian suite in every session and every subagent). Data Center: community server + PAT + `ENABLED_TOOLS` (Jira-only ~11, see AGENTS.md) |
 
+## Prose budget — always-on text is a per-turn tax
+
+The same economics as the MCP register apply to prose: the always-loaded layer
+is paid in **every turn of every session**. When a change adds always-on text
+(`CLAUDE.md`, `.claude/rules/core/*`), name what it costs and cut something
+else — **if you add, cut**. Prefer on-demand text (this companion layer, skill
+bodies, `references/`) over new always-on paragraphs. The `context-budget.sh`
+fixture is the mechanical floor, not the target. Adapted from Harness²'s
+always-on cap discipline (2026-12-08, `docs/harness2-adoption-plan-2026-12-08.md`
+WS-C).
+
 ## Scope: servers are per QA home, not per project
 
 MCP servers are wired at the **consumer-folder level** (the QA home's

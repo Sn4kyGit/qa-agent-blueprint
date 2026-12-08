@@ -29,7 +29,7 @@ more) that this blueprint does not currently pull in.
 | `accessibility-testing/` | — | WCAG/axe-core testing | Related-Skills mapped; formal compliance documentation (VPAT/EAA) explicitly flagged as out-of-blueprint. |
 | `security-testing/` | — | OWASP Top 10, deeper than the smoke check in `qa-principles.md` | `owasp-coverage.md` clarified as suite documentation (never a substitute for run evidence). ZAP/Semgrep **MCP** mentions annotated: not wired — this blueprint declares exactly two MCP servers (playwright, atlassian), CLI/CI paths are the way. LLM deep-testing handoff → "flag as proposal". |
 | `visual-testing/` | — | Visual regression (Playwright screenshots, Percy/Chromatic/Argos) | Related-Skills mapped; cross-browser matrices and bulk baseline regeneration scoped. Missing-baseline rule added (2026-12-08): `INCONCLUSIVE`, never a silent PASS — adapted from ECC `browser-qa` (MIT). |
-| `test-reliability/` | — | Flaky-test root-causing and quarantine, complements `memory/learnings/flaky-tests.md` | Repair evidence lands in the run's evidence dir; durable flake knowledge → `flaky-tests.md`. Ticket updates go via `report-to-jira` (shadow discipline). |
+| `test-reliability/` | — | Flaky-test root-causing and quarantine, complements `memory/learnings/flaky-tests.md` | Repair evidence lands in the run's evidence dir; durable flake knowledge → `flaky-tests.md`. Ticket updates go via `report-to-jira` (shadow discipline). Flake Classification gained (2026-12-08) the repetition-vs-noise and downside-as-upside norms — adapted from Harness² (Apache-2.0). |
 | `qa-metrics/` | — | Coverage/flakiness/MTTR formulas and dashboards | Scope note: run-level numbers come from `/qa-report` with its own denominators (PASS/decided runs); this skill's CI-based formulas are for wiring CI analytics. Description disambiguates against `/qa-report`. |
 | `test-case-management/` | — | Manual test cases in TestRail/Xray/Zephyr/Qase — relevant since this blueprint is JIRA-based | Credentials never inline: all tool auth via `qa-secrets.mjs run <KEY…>` env injection (values never in commands/chat/files); writes follow shadow discipline. Graduation handoff → `test-automation`, with tool-key ↔ TC-ID mapping recorded. Review Hygiene gained (2026-12-08) the evidence-before-`covered` checklist and the bug-close contract ("hard to test" is not a reason for `na`) — adapted from ECC `test-collaboration` (MIT). |
 | `release-readiness/` | — | Go/no-go checklists, smoke suite design, rollback criteria | **Scope note added (the agent prepares, humans execute against production):** production/post-deploy smoke runs, rollback execution (kill switch, code/DB rollback), and prod verification commands are human/runbook work; the agent assembles evidence, checklists and the rollback plan, executes smoke against staging, and asks. Stage-only is the hard rule. Go/No-Go gained the three-state decision (Go / Go with listed fixes / No-Go) and post-deploy Immediate the HTTP/console/network + Core Web Vitals tier checklist (2026-12-08) — adapted from ECC `browser-qa`/`canary-watch` (MIT). |
@@ -187,3 +187,29 @@ mechanism and are listed below as they land.
 | Install ownership state (provenance-recorded operations) | `schemas/install-state.schema.json` | `install.sh` (extends H18 stamp, `schema_version: 2`) | landed 2026-12-08 (WS-C) |
 | Routing-surface + inventory-count lints | `scripts/ci/skill-references.js`, `scripts/ci/catalog.js` | `.claude/hooks/tests/manifest-conventions.sh` | landed 2026-12-08 (checks 8+9) |
 | Agent body parity across harnesses (parity-as-check) | `scripts/lib/agent-ir.js` emitter idea | `.claude/hooks/tests/manifest-conventions.sh` | extended 2026-12-08 (9→12 agents) |
+
+## Adapted from Harness² (Apache-2.0)
+
+Mechanisms and, where explicitly noted, short quoted rules adapted from
+[google-research/harness2](https://github.com/google-research/harness2)
+("Harness²: Recursive Agent Harnessing for an Open World", arXiv 2610.14224),
+analyzed at pinned commit `6868817518876de8fd170c6a8354daca273b6191`
+(2026-11-01) under the Apache License 2.0 (same license as this repo; no
+reproduction needed). Upstream has no releases — the pinned commit **is** the
+version. Scope and rationale: `docs/harness2-comparison-2026-12-08.md` and
+`docs/harness2-adoption-plan-2026-12-08.md`. The standing rule is inherited
+**mechanisms over text** (AD-1/HA-1): Harness²'s prose is adapted to this
+blueprint's norms and vocabulary; verbatim passages are kept to cases where the
+wording itself is the mechanism (the composer evidence rules, the
+CONFORMANCE/VALUES rubric, the generalize test) and are listed below as they
+land. The Harness² *runtime* (framework, benchmark adapters, substrates) is not
+adopted — patterns only (comparison §6).
+
+| Adopted item | Source in Harness² | Lands in | Status |
+|---|---|---|---|
+| Lesson evidence contract: attribution verdicts (`helped/hurt/no observed effect/confounded`), `confidence`, execution-contrast promotion gate, generalize-or-trivia test, recorded declines | `harness2/core/prompts.py` (`experience`, `GENERALIZE`); `harness2/core/library.py` | `memory/learnings/_inbox.md` format, `.claude/skills/retro-learn/SKILL.md`, `docs/rules/core/retro-learn.md` | landed 2026-12-08 (WS-L) |
+| Anti-contamination scanner for promotions (ticket trivia + secret/PII patterns never become standing rules) | `harness2/core/library.py` (grader-verdict scrub), `harness2/core/spec.py` (`leak_globs`) | `.claude/scripts/check-promotion.py` + `promotion-scanner-fixtures.sh` | landed 2026-12-08 (WS-L) |
+| Conformance rubric (decision order DELIVERY→…→FINISH; "shape is part of the request"; "values are values") | `harness2/core/prompts.py` (`select`, `CONFORMANCE_BLOCK`, `VALUE_TAIL`) | `docs/rules/testing/conformance-rubric.md`, `agents/verdict-prosecutor.md` (+ opencode twin) | landed 2026-12-08 (WS-R) |
+| Evidence-weighing norms (name-the-moment; repetition-vs-noise; downside-as-upside; no-change-is-valid) | `harness2/core/prompts.py` (`propose`, `aggregate`, `_TTS_HOW`) | `failure-analysis`, `test-reliability`, `retest-bug`, `retro-learn`, court trio | landed 2026-12-08 (WS-V) |
+| Manual Propose–Probe–Compose over failing eval norms (2 candidates, probe, contrast, human confirms) | `harness2/core/recursion.py`, `prompts.py` (`propose`/`aggregate`) | `/harness-tune` skill (gated, HA-5) | planned (WS-T, gated) |
+| Omitted-is-inherited edit contract (proposals emit only what changes) + always-on prose budget ("if you add, cut") | `harness2/core/tree.py` (edit contract); `prompts.py` (always-on cap discipline) | `docs/rules/core/retro-learn.md`, `docs/rules/core/token-discipline.md` | landed 2026-12-08 (WS-C) |

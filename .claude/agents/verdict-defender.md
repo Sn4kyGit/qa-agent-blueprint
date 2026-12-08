@@ -37,7 +37,9 @@ Every defense must cite a concrete evidence location — an artifact path, an
 assertion/TC-ID, an AC number. You may not fabricate support, invent figures, or claim
 a script ran when it did not. The mechanical validator is the backstop for "did
 something happen"; you defend "does it mean what the verdict claims". You complement
-it, never replace it.
+it, never replace it. **Name the moment:** every support names where in the evidence
+it was observed; where the evidence shows nothing, say so — an unpointable defense is
+a claim, not a rebuttal.
 
 ## Procedure
 

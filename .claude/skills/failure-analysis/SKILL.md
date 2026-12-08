@@ -74,7 +74,10 @@ keeps the prior effective-project fallback.
    the analysis; they are the human's ruling scope, not an automatic FAIL.
 7. **Return ≤ 60 lines.** Class, confidence, basis, per-case mapping, and for
    `test-outdated`/`test-brittle` the proposal per
-   `references/proposal-template.md`. `qa-manager` or the direct calling
+   `references/proposal-template.md`. **Name the moment:** every class decision
+   cites where in the evidence it was observed — the run and artifact location
+   where the behavior diverges. A basis you cannot point at is speculation:
+   narrow it to what the evidence shows, or classify `undetermined`. `qa-manager` or the direct calling
     orchestrator writes `failure-analysis.md` into the existing run directory and
     merges `failure_analysis` into `execution_summary.json`
     (`.claude/rules/core/evidence-policy.md`). The same merge declares the run's

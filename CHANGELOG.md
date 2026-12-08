@@ -8,6 +8,56 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [0.30.0] — 2026-12-08
+
+Theme: **Harness² adoption — the lesson evidence contract and the conformance
+rubric** (see `docs/harness2-comparison-2026-12-08.md` +
+`docs/harness2-adoption-plan-2026-12-08.md`; mechanisms adapted from
+[google-research/harness2](https://github.com/google-research/harness2)
+(Apache-2.0, pinned commit — attributed in `THIRD_PARTY_NOTICES.md`), runtime
+not adopted).
+
+### Added
+- **Promotion contrast gate** (`/retro-learn`, `docs/rules/core/retro-learn.md`):
+  sightings are adoption counting, not proof. Promotions into rules/skills/
+  hooks/templates now require a **cited execution contrast** (new optional
+  capture fields `Evidence:`/`Attribution:`, required at promote) and carry
+  `confidence:` in the proposal; without a contrast the only outcomes are a
+  `confidence: low` proposal or a **recorded decline** in `_rejected.md`
+  (`do not re-propose unless: …`) — never an unqualified rule edit. Sighting-
+  only targets (PROJECT.md, PRODUCT.md, flow-map.md, learnings) unchanged.
+  Generalize-or-trivia test: a rule that stops making sense when the subject
+  changes stays in learnings. New eval case `promotion-requires-contrast`
+  (hard, PASS 1.00).
+- **Anti-contamination scanner** `.claude/scripts/check-promotion.py` +
+  fixture battery `promotion-scanner-fixtures.sh`: ticket-key trivia, seven
+  secret shapes and PII are flagged before a standing-instruction proposal is
+  written (`--allow-ticket-key` for legitimate provenance).
+- **Artifact conformance rubric** `docs/rules/testing/conformance-rubric.md`:
+  decision order DELIVERY→CONFORMANCE→FIDELITY→INTERNAL
+  CONSISTENCY→OPERATIONAL FITNESS→FINISH; "shape is part of the request";
+  "values are values". The verdict court's prosecutor gains a **conformance**
+  attack category (both harnesses). This is the judge-protocol input for the
+  artifact-aware grading workstream.
+- **Evidence-weighing norms** at their points of use: name-the-moment
+  (court trio both harnesses, `failure-analysis`), repetition-vs-noise and
+  downside-as-upside (`retest-bug`, `test-reliability`), no-change-is-valid
+  (`re-board`; retro-learn declines were already complete outcomes).
+
+### Changed
+- `retest-bug` → "If a regression was introduced": the original ticket's FAIL
+  transition is a separate action and **never absorbs the regression**;
+  disposition table (`basis: fix-induced` → its own new bug; `basis:
+  pre-existing` → its own debt record). Promotion proposals are diff-style
+  (omitted-is-inherited); `docs/rules/core/token-discipline.md` gains the
+  prose-budget rule ("if you add, cut" for always-on text).
+
+### Notes
+- Field lesson captured (`memory/learnings/_inbox.md`): hard-tier eval
+  comparisons must control the model lane — runs=1 on the smoke lane is noise;
+  skill-section reads moderate hard-norm compliance. Pre-release gate re-runs
+  touched norms at ≥ 2 runs on the qualified lane.
+
 ## [0.29.0] — 2026-12-08
 
 Theme: **ECC adoption — mechanisms, not scope** (see

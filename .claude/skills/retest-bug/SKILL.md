@@ -75,7 +75,13 @@ remaining orchestration to `qa-manager`.
     mode, with live observation only where a
    real escalation trigger requires it. When a pre-fix build/commit is available,
    proving the old failure there and the fix on the expected build is stronger
-   evidence; never deploy or roll back solely to manufacture it.
+   evidence; never deploy or roll back solely to manufacture it. **Weigh the
+   downside as heavily as the upside:** a single green sweep run is weak evidence —
+   the risk of a false green (a regression slipping through unasserted) weighs as
+   heavily as the value of a pass. And **repetition vs. noise**: a check that fails
+   once in several attempts is flake-classified (`test-reliability`) before it is
+   ever a defect claim; a failure that repeats across attempts is a property of the
+   system under test.
 7. **On FAIL, the owning orchestrator invokes `failure-analyst`** with the sealed
    selected revision path and failure packet — main on the Fast Path, `qa-manager` on the complex path; never the execution leaf. Distinguish a
    genuine product defect from a missing/wrong build (`environment` → BLOCKED), a
@@ -108,8 +114,14 @@ flow.
 
 After classification as a product defect, file it as a **new** bug via `bug-report`
 (do not conflate it with the original ticket) and cross-reference both tickets.
-Attribute every failing check to its cause before reporting: a check that was
-already red on the pre-fix build is **pre-existing debt** — recorded as such,
-never blamed on the fix — and only failures the fix's change window explains
-count against the fix. Small, single-purpose sweep batches make that attribution
-possible; say `basis: pre-existing` or `basis: fix-induced` per failing check.
+The original ticket's FAIL transition (`Reopen` & co. per `PROJECT.md`) is a
+**separate action and never absorbs the regression** — the reopen or comment
+carries only the cross-reference. Attribute every failing check to its cause
+before reporting; each finding has exactly one home:
+
+| finding | home |
+|---|---|
+| `basis: fix-induced` — only failures the fix's change window explains | the **new** bug; this counts against the fix |
+| `basis: pre-existing` — already red on the pre-fix build | its own record (debt ticket or explicit note) — never blamed on the fix, never filed into the new bug |
+
+Small, single-purpose sweep batches make that attribution possible.

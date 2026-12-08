@@ -74,7 +74,10 @@ offer only the delta, confirm each change individually, and re-stamp. Expect
      guidance for any remediation and restart.
 4. Present the schema and hygiene deltas as a numbered list, then walk them
    **item by item**. Every change is individually confirmed; nothing is
-   bulk-applied. Present the harness report separately as read-only findings.
+   bulk-applied. **Declining an item — keeping the current state — is a valid
+   outcome, not a failure to fill the delta**; never push a change through just
+   to have something confirmed. Present the harness report separately as
+   read-only findings.
    A TODO the user still cannot answer stays a TODO — never fill a guess (same
    rule as onboarding).
 5. If a **Secrets source** was set or changed to `keychain`: run the

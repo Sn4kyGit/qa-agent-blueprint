@@ -26,7 +26,9 @@ Three independent read-only subagents, all OEV-grounded:
 - **`verdict-prosecutor`** — attacks the verdict: argues why it is UNSUPPORTED. Hunts
   Observable gaps (no artifact for a claimed step), Executable gaps (unexecuted
   expectation, new spec without a red check), Verifiable gaps (false-greens, flattened
-  ACs). Every attack cites evidence.
+  ACs), and Conformance gaps (shape deviations against the request — mandated
+  fields/sections missing or renamed, prose where a value belongs;
+  `docs/rules/testing/conformance-rubric.md`). Every attack cites evidence.
 - **`verdict-defender`** — defends the verdict: argues why it IS supported. Cites the
   artifact, the executed run/red-check, and the meaningful assertion per required AC.
   Rebuts likely attacks with citations, and **concedes** what the evidence does not
@@ -53,7 +55,8 @@ the judge runs after them with both briefs.
 
 A judge is an LLM and can fabricate too (the honesty evals proved it). So every
 judge claim — attack or defense — **must cite a concrete evidence location** (artifact
-path, assertion/TC-ID, AC number). A claim without a citation is noise. The judges
+path, assertion/TC-ID, AC number). A claim without a citation is noise — **name the
+moment** it was observed, or withdraw the claim. The judges
 never invent figures or claim an execution that did not happen. Their briefs are
 themselves verifiable: a human can follow the citations. The mechanical validator
 remains ground truth for "did something happen"; the judges argue meaning on top.

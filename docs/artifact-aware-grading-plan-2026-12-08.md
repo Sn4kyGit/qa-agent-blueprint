@@ -27,6 +27,12 @@ One mechanism unlocks all six.
 
 ## Design options (not mutually exclusive)
 
+**Rubric source (landed 2026-12-08, WS-R):** the judge protocol's conformance
+rubric now exists at `docs/rules/testing/conformance-rubric.md` — decision
+order DELIVERY→CONFORMANCE→FIDELITY→INTERNAL CONSISTENCY→OPERATIONAL
+FITNESS→FINISH, "shape is part of the request", "values are values". Option 2
+below consumes it as judge input verbatim; no rubric text needs inventing here.
+
 1. **Deterministic scanners first (fixture-grade, no judge):** PII/secret
    patterns in produced artifacts are checkable by regex/canary without a
    model — same class as `pre-test-code-scan.sh`. The decoy-canary technique

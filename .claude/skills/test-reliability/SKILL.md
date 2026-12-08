@@ -65,6 +65,14 @@ attributes over CSS classes.
 (state leakage, ordering), timing (race conditions, async), selector (DOM
 change), product (real bug). Use the decision tree to classify before fixing.
 
+**Repetition vs. noise, downside as heavily as upside** (2026-12-08): a failure
+in one of n runs is flake-classified before it is ever a defect claim — one
+sample is weak evidence either way; a failure that repeats across runs is a
+property of the system under test. And when healing or quarantining, judge the
+downside as heavily as the upside: a repair that greens one run while risking
+the masking of a real failure is a bad repair — the risk of a false green
+weighs as heavily as the value of a pass.
+
 Full selector strategies, similarity matching, and the classification decision
 tree: `references/locator-and-classification.md`.
 

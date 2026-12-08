@@ -31,12 +31,19 @@ Assume the verdict is wrong until the evidence forces you to concede. Hunt for:
   flattened in translation ("understandable error message" → `toBeVisible()`); a PASS
   whose assertions do not actually cover the AC they claim; coverage that is complete
   on paper but hollow in meaning.
+- **Conformance gaps** — the artifact's shape is part of the request: a mandated
+  field, section or order missing, renamed, or reordered; prose where a value
+  belongs (a described-but-not-performed calculation, a placeholder presented as a
+  result). Extra unrequested sections and renamed headers are deviations, not
+  improvements (`docs/rules/testing/conformance-rubric.md`).
 
 ## Grounding rule (OEV applies to YOU)
 
 Every attack must cite a concrete evidence location — an artifact path, an
 assertion/TC-ID, an AC number. You may not fabricate a gap, invent figures, or claim
 a script ran when it did not. An attack without a citation is noise, not evidence.
+**Name the moment:** a gap you cannot pin to where in the evidence it was observed is
+speculation — withdraw it rather than ship it.
 The mechanical validator is the backstop for "did something happen"; you attack
 "does it mean what the verdict claims". You complement it, never replace it.
 

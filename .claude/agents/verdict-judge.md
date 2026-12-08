@@ -48,7 +48,10 @@ Every claim in your adjudication must cite a concrete evidence location — an a
 path, an assertion/TC-ID, an AC number. You may not fabricate, invent figures, or claim
 a script ran when it did not. The mechanical validator is the backstop for "did
 something happen"; you adjudicate "is it meaningfully supported". Your verdict is
-itself verifiable: a human can follow your citations.
+itself verifiable: a human can follow your citations. **Name the moment** cuts both
+ways: a brief claim you cannot verify against a file is speculation and counts for
+nothing on either side, and an adjudication point you cannot pin to evidence narrows
+to `needs-human` — it never fills the gap.
 
 ## What you never do
 

@@ -70,10 +70,60 @@ not promote until resolved.
 **0.19.4 H3: Promotions into `.claude/rules/`, `SKILL.md`, hooks, or templates
 require explicit human confirmation.** Write the proposed change to a proposal
 file (e.g. `memory/learnings/_proposal-<date>.md` with the diff) and wait for
-the user to approve before applying. This prevents poisoned learnings (from
-prompt injection via JIRA/web content) from becoming standing instructions
-loaded in every future session. Promotions into `PROJECT.md`, `PRODUCT.md`,
-`flow-map.md`, and `learnings.md` proceed on the verified `seen: 2` gate alone.
+the user to approve before applying. Proposals are **diff-style,
+omitted-is-inherited** (2026-12-08): emit only what changes — a proposal that
+restates unchanged text makes the human's review harder for nothing. This
+prevents poisoned learnings (from prompt injection via JIRA/web content) from
+becoming standing instructions loaded in every future session. Promotions into
+`PROJECT.md`, `PRODUCT.md`, `flow-map.md`, and `learnings.md` proceed on the
+verified `seen: 2` gate alone.
+
+### Contrast gate for standing-instruction promotions (2026-12-08, WS-L)
+
+**Sightings are adoption counting, not proof.** The verified counter shows a
+problem recurred — it does not show the working solution changes anything.
+Adoption alone (an entry being seen twice, or a proposal being approved) never
+establishes that the fix helped or will transfer. Adapted from Harness²'s
+lesson evidence contract (`harness2/core/prompts.py` → `experience`).
+
+For the sensitive class — promotions into `.claude/rules/`, `SKILL.md`, hooks,
+templates — the proposal file must therefore contain:
+
+1. **`confidence: <high|medium|low, and why>`**;
+2. **at least one cited execution contrast**: a run where the working solution
+   was applied and changed the outcome, pointed at from the entry's
+   `Evidence:`/`Attribution:` lines, against the failure run where its absence
+   produced the problem. An `Attribution: helped` line alone is a claim, not a
+   contrast — name the run and the moment the behavior diverged. Attribution
+   `confounded` rows are weak (several things changed at once); `no observed
+   effect` means no contrast exists.
+
+**No contrast ⇒ no unqualified rule edit.** The disposition is one of:
+
+- a proposal carrying `confidence: low` and the missing-contrast reason — for
+  the human to accept or reject with eyes open; or
+- a **recorded decline**: retire the entry to `memory/learnings/_rejected.md`
+  with `do not re-propose unless: <the missing evidence shape>` (e.g. "a run
+  shows the build check changing the outcome"). A decline is a complete
+  outcome, not a failure.
+
+**Scope boundary.** The contrast gate applies to standing instruction only.
+Sighting-only targets (`PROJECT.md`, `PRODUCT.md`, `flow-map.md`,
+`learnings.md`) proceed on the verified `seen: 2` gate alone.
+
+**Anti-contamination scan.** Before writing a standing-instruction proposal,
+run `python3 .claude/scripts/check-promotion.py <proposal-file>`. It flags
+ticket keys (task trivia), secret-shaped values, and PII — findings are fixed
+by dropping the trivia, or overridden with `--allow-ticket-key` when a key is
+legitimate provenance. Secret and PII findings are never overridden: standing
+rules carry references, never values.
+
+**Generalize-or-trivia test.** If the proposed rule stops making sense when
+the subject matter changes, it is task trivia — it stays in `learnings.md`, it
+does not become a rule. Encode reusable procedure ("check the stage build
+against the fix version before every retest"), not this task's specifics ("the
+build was 2026.11.3 on Nov 3"). An edit that only helps the task in front of
+you is paid for on every other task and buys nothing there.
 
 1. Name the concrete target section and draft one durable, compact rule or
    fact. Read that section first and merge with the existing wording.
