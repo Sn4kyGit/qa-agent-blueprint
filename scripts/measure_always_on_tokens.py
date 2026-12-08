@@ -137,12 +137,14 @@ def measure_skills_lazy() -> dict[str, Any]:
     }
 
 def measure_project_files() -> dict[str, Any]:
-    """Project files — lazy: only when accessed."""
+    """Project files — lazy: only when accessed (uses project loader for accuracy)."""
     project_tokens = 0
     projects = []
     if PROJECTS_DIR.exists():
         for proj_dir in sorted(PROJECTS_DIR.iterdir()):
             if not proj_dir.is_dir():
+                continue
+            if proj_dir.name in ("_template", "EXAMPLE"):
                 continue
             proj_md = proj_dir / "PROJECT.md"
             if not proj_md.exists():
@@ -157,7 +159,7 @@ def measure_project_files() -> dict[str, Any]:
     return {
         "component": "Project Files (Lazy: on access)",
         "path": str(PROJECTS_DIR.relative_to(REPO_ROOT)),
-        "tokens": project_tokens,
+        "tokens": project_tokens,  # These are the file sizes, but they're lazy-loaded
         "always_loaded": False,
         "projects": projects,
         "project_count": len(projects),
