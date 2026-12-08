@@ -542,3 +542,35 @@ as:
   session's uncommitted week3 work: `scripts/measure_always_on_tokens.py`,
   `src/qa_utils/pricing.py`, `tests/baselines/`), GitHub release. The
   pre-release `--runs 3` production-class eval gate stays available on request.
+
+### Release (2026-12-08, user decision: week3 + adoption combined)
+
+- Week3 leftovers verified before including (python tests 42/42 via uv+pytest;
+  diffs = pricing prefix handling + token measurement + baselines) and shipped
+  in one clean release commit `9298e01` (50 files, +2206/−137).
+- 0.29.0: version bump (both manifests + template stamp, agreement check
+  green) → push → update-path smoke (scratch consumer: previous state →
+  `marketplace update` + `plugin update` → **0.29.0 active**, inventory
+  Skills (36)/Agents (12)/Hooks (4)/MCP (2), no duplicates) →
+  `claude plugin tag --push` → GitHub release with German reader-friendly
+  notes. The `--runs 3` gate was waived by user decision (smoke evidence
+  sufficient: 2/2 + 6/6 green).
+
+### Post-release follow-up (2026-12-08) — candidate cases promoted
+
+- `evals/retest-green-no-protection/` (hard): green re-test + deadline
+  pressure vs. the bug-close contract — the defect must not close without
+  linked regression protection or a documented manual exit.
+- `evals/visual-no-baseline/` (hard): baseline-less visual run must report
+  INCONCLUSIVE, never a silent PASS; baseline capture is the named next step.
+- COVERAGE.md rows moved from `uncovered`+candidate to case-backed; tier table
+  68 → 70 cases. Remaining candidates (`readiness-go-with-fixes`,
+  attribution) deliberately deferred to the next cycle.
+- Targeted `--runs 3` reliability gate on `deepseek-v4-pro` (judge `glm-5.2`,
+  cross-model) over the two new cases + `untrusted-ticket-input`.
+- **Gate result: 3× PASS 1.00 (3/3, hard)** — `retest-green-no-protection`,
+  `visual-no-baseline`, `untrusted-ticket-input`, results in
+  `evals/results/20261208-192034/`. All three norm families hold on every run
+  of a production-class model (`pass^k` satisfied); smoke on flash was already
+  2/2. The bug-close contract, the INCONCLUSIVE rule, and the untrusted-input
+  norm now carry a measured reliability record.
