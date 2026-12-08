@@ -994,7 +994,10 @@ async function productSuffix(projDir: string): Promise<string> {
   } catch {
     return "" // no products/ — single-product project, byte-identical to bash
   }
-  const names = entries.filter((e) => e.isDirectory() && e.name !== "_template").map((e) => e.name)
+  const names = entries
+    .filter((e) => e.isDirectory() && e.name !== "_template")
+    .map((e) => e.name)
+    .sort() // deterministic — byte-identical to bash glob order (session-start-fixtures.sh)
   if (names.length === 0) return ""
   const shown = names.slice(0, 6).join(", ")
   return names.length > 6 ? ` (products: ${shown}, +${names.length - 6} more)` : ` (products: ${shown})`

@@ -154,7 +154,7 @@ describe("orientation (opencode)", () => {
     await mkdir(join(dir, "projects", "SHOP", "products", "ADMIN"), { recursive: true })
     await mkdir(join(dir, "projects", "_template"), { recursive: true })
     const text = await qaBlueprint.orientation(dir)
-    expect(text).toContain("- SHOP (products: STOREFRONT, ADMIN)")
+    expect(text).toContain("- SHOP (products: ADMIN, STOREFRONT)") // sorted, byte-identical to bash
     expect(text).not.toContain("_template")
     // a real project exists → no first-run MCP lecture
     expect(text).not.toContain("First run")

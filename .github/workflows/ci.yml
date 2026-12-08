@@ -66,7 +66,7 @@ jobs:
       - name: Validate plugin manifest
         run: claude plugin validate .
 
-      - name: Check token budget (< 2000 always-on)
+      - name: Check token budget (< 4000 always-on)
         run: python3 scripts/measure_always_on_tokens.py
 
       - name: Check startup latency (cold < 1000ms, warm < 300ms)

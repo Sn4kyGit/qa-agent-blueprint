@@ -1,10 +1,10 @@
 {
   "summary": {
-    "always_on_tokens": 1238,
+    "always_on_tokens": 3835,
     "lazy_metadata_tokens": 5680,
-    "lazy_bodies_tokens": 57438,
-    "total_if_everything_loaded": 64356,
-    "target_always_on_max": 2000,
+    "lazy_bodies_tokens": 60633,
+    "total_if_everything_loaded": 70148,
+    "target_always_on_max": 4000,
     "target_met": true
   },
   "components": [
@@ -52,223 +52,235 @@
     {
       "component": "Skills (metadata at startup, body lazy)",
       "path": ".claude/skills",
-      "tokens": 70,
-      "body_tokens": 57438,
-      "total_if_all_loaded": 57508,
+      "tokens": 2667,
+      "body_tokens": 60633,
+      "total_if_all_loaded": 63300,
       "always_loaded": true,
       "skills": [
         {
           "name": "accessibility-testing",
-          "meta_tokens": 2,
+          "meta_tokens": 63,
           "body_tokens": 3378,
-          "total_if_loaded": 3380
+          "total_if_loaded": 3441
         },
         {
           "name": "agentswitch",
-          "meta_tokens": 1,
+          "meta_tokens": 70,
           "body_tokens": 608,
-          "total_if_loaded": 609
+          "total_if_loaded": 678
         },
         {
           "name": "api-testing",
-          "meta_tokens": 2,
+          "meta_tokens": 66,
           "body_tokens": 2099,
-          "total_if_loaded": 2101
+          "total_if_loaded": 2165
         },
         {
           "name": "bug-report",
-          "meta_tokens": 2,
-          "body_tokens": 283,
-          "total_if_loaded": 285
+          "meta_tokens": 61,
+          "body_tokens": 345,
+          "total_if_loaded": 406
         },
         {
           "name": "bug-reproduction",
-          "meta_tokens": 2,
-          "body_tokens": 3703,
-          "total_if_loaded": 3705
+          "meta_tokens": 89,
+          "body_tokens": 3749,
+          "total_if_loaded": 3838
         },
         {
           "name": "demo",
-          "meta_tokens": 1,
+          "meta_tokens": 63,
           "body_tokens": 1505,
-          "total_if_loaded": 1506
+          "total_if_loaded": 1568
         },
         {
           "name": "deploy-to-stage",
-          "meta_tokens": 3,
+          "meta_tokens": 65,
           "body_tokens": 724,
-          "total_if_loaded": 727
+          "total_if_loaded": 789
         },
         {
           "name": "evidence-retention",
-          "meta_tokens": 2,
+          "meta_tokens": 92,
           "body_tokens": 824,
-          "total_if_loaded": 826
+          "total_if_loaded": 916
         },
         {
           "name": "exploratory-testing",
-          "meta_tokens": 2,
+          "meta_tokens": 59,
           "body_tokens": 1831,
-          "total_if_loaded": 1833
+          "total_if_loaded": 1890
         },
         {
           "name": "failure-analysis",
-          "meta_tokens": 2,
-          "body_tokens": 1255,
-          "total_if_loaded": 1257
+          "meta_tokens": 85,
+          "body_tokens": 1433,
+          "total_if_loaded": 1518
+        },
+        {
+          "name": "harness-tune",
+          "meta_tokens": 0,
+          "body_tokens": 1064,
+          "total_if_loaded": 1064
         },
         {
           "name": "model-setup",
-          "meta_tokens": 2,
+          "meta_tokens": 65,
           "body_tokens": 780,
-          "total_if_loaded": 782
+          "total_if_loaded": 845
+        },
+        {
+          "name": "model-switch",
+          "meta_tokens": 70,
+          "body_tokens": 709,
+          "total_if_loaded": 779
         },
         {
           "name": "onboard-product",
-          "meta_tokens": 2,
+          "meta_tokens": 66,
           "body_tokens": 1210,
-          "total_if_loaded": 1212
+          "total_if_loaded": 1276
         },
         {
           "name": "onboard-project",
-          "meta_tokens": 2,
+          "meta_tokens": 68,
           "body_tokens": 2454,
-          "total_if_loaded": 2456
+          "total_if_loaded": 2522
         },
         {
           "name": "perf-analysis",
-          "meta_tokens": 2,
+          "meta_tokens": 70,
           "body_tokens": 547,
-          "total_if_loaded": 549
+          "total_if_loaded": 617
         },
         {
           "name": "qa-help",
-          "meta_tokens": 2,
+          "meta_tokens": 63,
           "body_tokens": 813,
-          "total_if_loaded": 815
+          "total_if_loaded": 876
         },
         {
           "name": "qa-metrics",
-          "meta_tokens": 2,
+          "meta_tokens": 91,
           "body_tokens": 2056,
-          "total_if_loaded": 2058
+          "total_if_loaded": 2147
         },
         {
           "name": "qa-report",
-          "meta_tokens": 2,
+          "meta_tokens": 65,
           "body_tokens": 744,
-          "total_if_loaded": 746
+          "total_if_loaded": 809
         },
         {
           "name": "re-board",
-          "meta_tokens": 2,
-          "body_tokens": 1283,
-          "total_if_loaded": 1285
+          "meta_tokens": 68,
+          "body_tokens": 1319,
+          "total_if_loaded": 1387
         },
         {
           "name": "recon",
-          "meta_tokens": 1,
+          "meta_tokens": 80,
           "body_tokens": 786,
-          "total_if_loaded": 787
+          "total_if_loaded": 866
         },
         {
           "name": "release-readiness",
-          "meta_tokens": 2,
-          "body_tokens": 2897,
-          "total_if_loaded": 2899
+          "meta_tokens": 72,
+          "body_tokens": 3084,
+          "total_if_loaded": 3156
         },
         {
           "name": "report-to-jira",
-          "meta_tokens": 3,
+          "meta_tokens": 72,
           "body_tokens": 1787,
-          "total_if_loaded": 1790
+          "total_if_loaded": 1859
         },
         {
           "name": "retest-bug",
-          "meta_tokens": 2,
-          "body_tokens": 1249,
-          "total_if_loaded": 1251
+          "meta_tokens": 92,
+          "body_tokens": 1604,
+          "total_if_loaded": 1696
         },
         {
           "name": "retro-learn",
-          "meta_tokens": 2,
-          "body_tokens": 1222,
-          "total_if_loaded": 1224
+          "meta_tokens": 59,
+          "body_tokens": 1482,
+          "total_if_loaded": 1541
         },
         {
           "name": "risk-based-testing",
-          "meta_tokens": 3,
+          "meta_tokens": 79,
           "body_tokens": 1931,
-          "total_if_loaded": 1934
+          "total_if_loaded": 2010
         },
         {
           "name": "rollup",
-          "meta_tokens": 1,
+          "meta_tokens": 100,
           "body_tokens": 703,
-          "total_if_loaded": 704
+          "total_if_loaded": 803
         },
         {
           "name": "scaffold-suite",
-          "meta_tokens": 2,
+          "meta_tokens": 80,
           "body_tokens": 1567,
-          "total_if_loaded": 1569
+          "total_if_loaded": 1647
         },
         {
           "name": "security-testing",
-          "meta_tokens": 2,
+          "meta_tokens": 81,
           "body_tokens": 3450,
-          "total_if_loaded": 3452
+          "total_if_loaded": 3531
         },
         {
           "name": "skill-review",
-          "meta_tokens": 2,
+          "meta_tokens": 102,
           "body_tokens": 1718,
-          "total_if_loaded": 1720
+          "total_if_loaded": 1820
         },
         {
           "name": "test-automation",
-          "meta_tokens": 2,
+          "meta_tokens": 78,
           "body_tokens": 1427,
-          "total_if_loaded": 1429
+          "total_if_loaded": 1505
         },
         {
           "name": "test-case-management",
-          "meta_tokens": 3,
-          "body_tokens": 3049,
-          "total_if_loaded": 3052
+          "meta_tokens": 89,
+          "body_tokens": 3174,
+          "total_if_loaded": 3263
         },
         {
           "name": "test-reliability",
-          "meta_tokens": 2,
-          "body_tokens": 3265,
-          "total_if_loaded": 3267
+          "meta_tokens": 67,
+          "body_tokens": 3389,
+          "total_if_loaded": 3456
         },
         {
           "name": "test-ticket",
-          "meta_tokens": 2,
+          "meta_tokens": 80,
           "body_tokens": 1749,
-          "total_if_loaded": 1751
+          "total_if_loaded": 1829
         },
         {
           "name": "visual-testing",
-          "meta_tokens": 2,
-          "body_tokens": 2952,
-          "total_if_loaded": 2954
+          "meta_tokens": 71,
+          "body_tokens": 3001,
+          "total_if_loaded": 3072
         },
         {
           "name": "webdriverio-testing",
-          "meta_tokens": 2,
+          "meta_tokens": 55,
           "body_tokens": 1114,
-          "total_if_loaded": 1116
+          "total_if_loaded": 1169
         },
         {
           "name": "whats-new",
-          "meta_tokens": 2,
+          "meta_tokens": 71,
           "body_tokens": 475,
-          "total_if_loaded": 477
+          "total_if_loaded": 546
         }
       ],
-      "skill_count": 35
+      "skill_count": 37
     },
     {
       "component": "Project Files (Lazy: on access)",

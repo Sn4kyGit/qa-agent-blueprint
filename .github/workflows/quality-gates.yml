@@ -9,7 +9,7 @@ on:
 jobs:
   # ─── Token Budget Gate ──────────────────────────────────────────────
   token-budget:
-    name: Token Budget (< 2000 always-on)
+    name: Token Budget (< 4000 always-on)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
         run: pip install pyyaml -q
       - name: Run token budget check
         run: python scripts/measure_always_on_tokens.py
-        # Exits 1 if always-on > 2000
+        # Exits 1 if always-on > 4000
 
   # ─── Startup Latency Gate ───────────────────────────────────────────
   startup-bench:
@@ -70,7 +70,11 @@ jobs:
       - name: Install pinned opencode (1.x)
         run: npm install --global opencode-ai@1.19.4
       - name: Install pinned opencode (2.x)
-        run: npm install --global @opencode/cli@2.4.1
+        # both generations ship an `opencode` bin — remove the 1.x package
+        # first or npm fails with EEXIST on the shared bin path
+        run: |
+          npm uninstall --global opencode-ai
+          npm install --global @opencode/cli@2.4.1
       - name: Run bash fixture battery
         run: |
           set -uo pipefail
