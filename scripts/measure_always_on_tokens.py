@@ -101,9 +101,9 @@ def measure_core_rules() -> dict[str, Any]:
     }
 
 def measure_skills_lazy() -> dict[str, Any]:
-    """Skills — lazy loading: only name/description at startup, body on-demand."""
-    skill_tokens = 0
-    skill_bodies = 0
+    """Skills — metadata loaded at startup (~100 tokens/skill), body on-demand."""
+    meta_tokens = 0
+    body_tokens = 0
     skills = []
     if SKILLS_DIR.exists():
         for skill_dir in sorted(SKILLS_DIR.iterdir()):
@@ -113,26 +113,25 @@ def measure_skills_lazy() -> dict[str, Any]:
             if not skill_md.exists():
                 continue
             content = read_file(skill_md)
-            # Frontmatter has name/description (~100 tokens)
             meta, body = extract_frontmatter(content)
-            name_desc = f"{meta.get('name', '')} {meta.get('description', '')}"
-            lazy_tokens = estimate_tokens(name_desc)
-            body_tokens = estimate_tokens(body)
-            skill_tokens += lazy_tokens
-            skill_bodies += body_tokens
+            name_desc = f"{meta.get('name', '')} {meta.get('description', '')} {meta.get('tools', '')}"
+            meta_t = estimate_tokens(name_desc)
+            body_t = estimate_tokens(body)
+            meta_tokens += meta_t
+            body_tokens += body_t
             skills.append({
                 "name": skill_dir.name,
-                "lazy_tokens": lazy_tokens,
-                "body_tokens": body_tokens,
-                "total_if_loaded": lazy_tokens + body_tokens,
+                "meta_tokens": meta_tokens,
+                "body_tokens": body_t,
+                "total_if_loaded": meta_tokens + body_t,
             })
     return {
-        "component": "Skills (Lazy: metadata only)",
+        "component": "Skills (metadata at startup, body lazy)",
         "path": str(SKILLS_DIR.relative_to(REPO_ROOT)),
-        "lazy_tokens": skill_tokens,
-        "body_tokens": skill_bodies,
-        "total_if_all_loaded": skill_tokens + skill_bodies,
-        "always_loaded": False,
+        "tokens": meta_tokens,  # metadata loaded at startup = always-on
+        "body_tokens": body_tokens,
+        "total_if_all_loaded": meta_tokens + body_tokens,
+        "always_loaded": True,  # metadata loaded at startup
         "skills": skills,
         "skill_count": len(skills),
     }
