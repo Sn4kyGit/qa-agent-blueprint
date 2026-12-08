@@ -16,6 +16,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SESSION_START = REPO_ROOT / ".claude" / "hooks" / "session-start.sh"
+SESSION_START_OPTIMIZED = REPO_ROOT / ".claude" / "scripts" / "session_start_optimized.py"
 
 def run_once(cold: bool = True) -> float:
     """Run session-start once, return elapsed seconds."""
@@ -31,7 +32,7 @@ def run_once(cold: bool = True) -> float:
     start = time.perf_counter()
     try:
         subprocess.run(
-            ["bash", str(SESSION_START), "test-project"],
+            ["python3", str(SESSION_START_OPTIMIZED), "test-project"],
             cwd=REPO_ROOT,
             env=env,
             capture_output=True,
