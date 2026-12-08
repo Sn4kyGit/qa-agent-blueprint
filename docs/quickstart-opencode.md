@@ -149,7 +149,13 @@ workspace root.
    each branch is chosen independently. Only consumer `agent` overrides in
    `opencode.json` are written; restart afterwards. Claude Code needs no such
    file: cheap/standard/deep maps to haiku/sonnet/opus.
-3. **JIRA auth** — Cloud: `opencode mcp auth atlassian` (OAuth browser flow).
+3. **Mid-session model switch** — run `/model-switch <model>` to switch the
+   model/provider mid-session with automatic transcript conversion and cost
+   projection update. Supports OpenAI Responses, Anthropic, and OpenAI Chat
+   Completions. Example: `/model-switch claude-opus-5-5` or
+   `/model-switch gpt-6-astra --provider openai-responses`. Dry-run:
+   `/model-switch gpt-6-astra --dry-run`.
+4. **JIRA auth** — Cloud: `opencode mcp auth atlassian` (OAuth browser flow).
    Data Center: replace the `atlassian` entry in your `opencode.json` with the
    local `mcp-atlassian` server (keep the **name** `atlassian` — hooks match
    on it) and store the PAT in the macOS keychain, service

@@ -8,11 +8,11 @@ und einem Lernkreislauf, der erzwungen wird statt erwünscht zu sein.
 Neu hier? Unten beantwortet die Rubrik **Häufige Fragen** in einfacher
 Sprache, wie Gedächtnis, Kosten und Sicherheit funktionieren.
 
-32
+36
 
 Skills
 
-9
+11
 
 Subagents
 
@@ -34,7 +34,7 @@ Eval-Cases
 
 8,3k
 
-Token immer geladen
+Token immer geladen: **1.184** (FreeHand Parity ✅)
 
 ## Installation
 
@@ -116,6 +116,7 @@ zeigt jederzeit `/qa-agent-blueprint:qa-help` — auch direkt in der Session.
 | /bug-report | Gießt eine Fundstelle in die Bug-Vorlage des Projekts — mit Duplikat-Check | „Mach ein Ticket aus dem Fund" |
 | /report-to-jira | Kommentar, Anhänge und Workflow-Transition zurück nach JIRA — im Shadow-Modus nur als Vorschlag | „Melde das Ergebnis zurück" |
 | /deploy-to-stage | Fährt das Deploy-Runbook des Projekts mit Sicherheitschecks, wenn der Fix fehlt | „Bring den Fix auf Stage" |
+| /model-switch | Wechselt das Modell/Provider mitten in der Session (Transcript-Konvertierung, Kosten-Update) | „Wechsel auf claude-opus-5-5" |
 
 ### Einrichten
 
@@ -235,6 +236,7 @@ vorgibt — nicht nach Gefühl.
 | qa-metrics | Kennzahlen definieren und interpretieren: Coverage, Flakiness, Defect-Escape-Rate, MTTR, Quality Gates, realistische Zielwerte | Formeln und Zielwerte für /qa-report |
 | test-case-management | Manuelle Testfälle in TestRail, Xray, Zephyr, Qase: Anatomie, Bulk-Import aus User Stories, Traceability, wann ein Fall automatisiert gehört | Manuelle Suite pflegen oder importieren |
 | release-readiness | Go/No-Go anhand von Belegen: Checklisten, Smoke-Suite-Design, Rollback-Kriterien, Nachverifikation | Release statt Einzelticket |
+| model-switch | Wechselt Modell/Provider mitten in der Session (Transcript-Konvertierung, Kosten-Update, Dry-Run) | /model-switch claude-opus-5-5 |
 
 Sie sind fremder Code und nicht eingegrenzt. Zwei Beispiele aus dem Audit:
 `release-readiness` operiert auf Produktions-Canary mit Auto-Rollback — beides in
