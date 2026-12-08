@@ -23,16 +23,16 @@ more) that this blueprint does not currently pull in.
 
 | Skill | Upstream version | Why it's here | Blueprint adaptations |
 |---|---|---|---|
-| `bug-reproduction/` | 1.0 | Repro-before-fix discipline (bisect, determinism, red-before-fix) for `retest-bug` | Description trimmed 1140 → 1008 chars (opencode limit). Ticket writeback (`references/ticket-writeback.md`) routes through `report-to-jira`/`bug-report` — project report format, shadow mode, transitions from `PROJECT.md`, never direct ticket edits. Related-Skills section mapped to existing skills (`failure-analysis`, `test-automation`). |
+| `bug-reproduction/` | 1.0 | Repro-before-fix discipline (bisect, determinism, red-before-fix) for `retest-bug` | Description trimmed 1140 → 1008 chars (opencode limit). Ticket writeback (`references/ticket-writeback.md`) routes through `report-to-jira`/`bug-report` — project report format, shadow mode, transitions from `PROJECT.md`, never direct ticket edits. Related-Skills section mapped to existing skills (`failure-analysis`, `test-automation`). Step 1 cross-links `failure-analysis/references/ai-defect-patterns.md` (ECC-derived repro hypotheses, 2026-12-08). |
 | `risk-based-testing/` | 2.0 | Impact×probability risk matrix feeding strategy decisions | Risk matrix home is `projects/<KEY>/risk-matrix.md`, never the bridge file (a regenerated projection). Related-Skills mapped; flow-map/learnings named as phase-1 inputs. |
 | `api-testing/` | — | REST/GraphQL testing — a gap this blueprint had zero coverage for | Secrets flow (`qa-secrets.mjs run`, env-by-key-name) and the stage-only anti-pattern. Contract-testing pointers reworded (Pact not vendored — propose as tooling). |
 | `accessibility-testing/` | — | WCAG/axe-core testing | Related-Skills mapped; formal compliance documentation (VPAT/EAA) explicitly flagged as out-of-blueprint. |
 | `security-testing/` | — | OWASP Top 10, deeper than the smoke check in `qa-principles.md` | `owasp-coverage.md` clarified as suite documentation (never a substitute for run evidence). ZAP/Semgrep **MCP** mentions annotated: not wired — this blueprint declares exactly two MCP servers (playwright, atlassian), CLI/CI paths are the way. LLM deep-testing handoff → "flag as proposal". |
-| `visual-testing/` | — | Visual regression (Playwright screenshots, Percy/Chromatic/Argos) | Related-Skills mapped; cross-browser matrices and bulk baseline regeneration scoped. |
+| `visual-testing/` | — | Visual regression (Playwright screenshots, Percy/Chromatic/Argos) | Related-Skills mapped; cross-browser matrices and bulk baseline regeneration scoped. Missing-baseline rule added (2026-12-08): `INCONCLUSIVE`, never a silent PASS — adapted from ECC `browser-qa` (MIT). |
 | `test-reliability/` | — | Flaky-test root-causing and quarantine, complements `memory/learnings/flaky-tests.md` | Repair evidence lands in the run's evidence dir; durable flake knowledge → `flaky-tests.md`. Ticket updates go via `report-to-jira` (shadow discipline). |
 | `qa-metrics/` | — | Coverage/flakiness/MTTR formulas and dashboards | Scope note: run-level numbers come from `/qa-report` with its own denominators (PASS/decided runs); this skill's CI-based formulas are for wiring CI analytics. Description disambiguates against `/qa-report`. |
-| `test-case-management/` | — | Manual test cases in TestRail/Xray/Zephyr/Qase — relevant since this blueprint is JIRA-based | Credentials never inline: all tool auth via `qa-secrets.mjs run <KEY…>` env injection (values never in commands/chat/files); writes follow shadow discipline. Graduation handoff → `test-automation`, with tool-key ↔ TC-ID mapping recorded. |
-| `release-readiness/` | — | Go/no-go checklists, smoke suite design, rollback criteria | **Scope note added (the agent prepares, humans execute against production):** production/post-deploy smoke runs, rollback execution (kill switch, code/DB rollback), and prod verification commands are human/runbook work; the agent assembles evidence, checklists and the rollback plan, executes smoke against staging, and asks. Stage-only is the hard rule. |
+| `test-case-management/` | — | Manual test cases in TestRail/Xray/Zephyr/Qase — relevant since this blueprint is JIRA-based | Credentials never inline: all tool auth via `qa-secrets.mjs run <KEY…>` env injection (values never in commands/chat/files); writes follow shadow discipline. Graduation handoff → `test-automation`, with tool-key ↔ TC-ID mapping recorded. Review Hygiene gained (2026-12-08) the evidence-before-`covered` checklist and the bug-close contract ("hard to test" is not a reason for `na`) — adapted from ECC `test-collaboration` (MIT). |
+| `release-readiness/` | — | Go/no-go checklists, smoke suite design, rollback criteria | **Scope note added (the agent prepares, humans execute against production):** production/post-deploy smoke runs, rollback execution (kill switch, code/DB rollback), and prod verification commands are human/runbook work; the agent assembles evidence, checklists and the rollback plan, executes smoke against staging, and asks. Stage-only is the hard rule. Go/No-Go gained the three-state decision (Go / Go with listed fixes / No-Go) and post-deploy Immediate the HTTP/console/network + Core Web Vitals tier checklist (2026-12-08) — adapted from ECC `browser-qa`/`canary-watch` (MIT). |
 
 All vendored skills: dangling upstream "Related Skills" pointers
 (`contract-testing`, `playwright-automation`, `ai-test-generation`,
@@ -162,3 +162,28 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Adapted from ECC (MIT)
+
+Mechanisms and, where explicitly noted, short quoted rules adapted from
+[affaan-m/ECC](https://github.com/affaan-m/ECC) ("the agent harness performance
+optimization system"), analyzed at pinned commit
+`4adeee6732a12d1540f49a4d50a38ce8c97f9a53` (2026-11-19) under the MIT license
+reproduced above. Scope and rationale: `docs/ecc-comparison-2026-12-08.md` and
+`docs/ecc-adoption-plan-2026-12-08.md`. The standing rule is **mechanisms over
+text**: ECC's prose is adapted to this blueprint's norms and vocabulary, not
+copied; verbatim passages are kept to cases where the wording itself is the
+mechanism and are listed below as they land.
+
+| Adopted item | Source in ECC | Lands in | Status |
+|---|---|---|---|
+| Untrusted-input baseline (ticket/recon content is data, not instructions) | `agents/*.md` "Prompt Defense Baseline"; `skills/change-impact/SKILL.md` trust boundary | `.claude/rules/core/evidence-policy.md` | planned (WS-A) |
+| Bug-close contract (no TEST-ID/manual exit ⇒ not closed; "hard to test" is not a reason; evidence-review checklist) | `skills/test-collaboration/SKILL.md` | `evidence-policy.md`, `bug-report`, `retest-bug`, `test-case-management` | landed 2026-12-08 (WS-D1) |
+| Regression-sweep scoping (unverified edge ⇒ include or BLOCKED; attribution discipline) | `skills/module-regression/SKILL.md` | `retest-bug` | landed 2026-12-08 (WS-D2) |
+| INCONCLUSIVE verdict on missing visual baseline (quoted rule) | `skills/browser-qa/SKILL.md` | `visual-testing` | landed 2026-12-08 (WS-D3) |
+| Verdict tri-state + post-deploy checklist with alert tiers | `skills/browser-qa/SKILL.md`, `skills/canary-watch/SKILL.md` | `release-readiness` | landed 2026-12-08 (WS-D3) |
+| Scope-drift check in failure classification | `skills/change-impact/SKILL.md` | `failure-analysis` | landed 2026-12-08 (WS-D4) |
+| AI-defect pattern catalog (repro hypotheses) | `skills/ai-regression-testing/SKILL.md` | `failure-analysis/references/ai-defect-patterns.md` | landed 2026-12-08 (WS-D5) |
+| Install ownership state (provenance-recorded operations) | `schemas/install-state.schema.json` | `install.sh` (extends H18 stamp, `schema_version: 2`) | landed 2026-12-08 (WS-C) |
+| Routing-surface + inventory-count lints | `scripts/ci/skill-references.js`, `scripts/ci/catalog.js` | `.claude/hooks/tests/manifest-conventions.sh` | landed 2026-12-08 (checks 8+9) |
+| Agent body parity across harnesses (parity-as-check) | `scripts/lib/agent-ir.js` emitter idea | `.claude/hooks/tests/manifest-conventions.sh` | extended 2026-12-08 (9→12 agents) |

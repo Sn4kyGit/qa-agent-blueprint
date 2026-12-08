@@ -132,7 +132,7 @@ The agent knows *your* project because it reads `PROJECT.md` (test users,
 environments, deploy runbook) and `PRODUCT.md` (what differs per product).
 None of that is in the prompt — it comes from files in your repo.
 
-**35 skills · 12 subagents · 4 hooks · 2 MCP servers** — all in plain Markdown,
+**36 skills · 12 subagents · 4 hooks · 2 MCP servers** — all in plain Markdown,
 reviewable and diffable through Git.
 
 > 📖 **[Detailed overview](https://sn4kygit.github.io/qa-agent-blueprint/overview.html)** —
@@ -300,7 +300,7 @@ claude plugin update --scope project qa-agent-blueprint
 | `/onboard-project` | Teach the agent a new project |
 
 <details>
-<summary><b>All 35 skills</b></summary>
+<summary><b>All 36 skills</b></summary>
 
 **Core workflow**: test-ticket, retest-bug, exploratory-testing, test-automation, recon, failure-analysis, bug-report, report-to-jira, deploy-to-stage, onboard-project, onboard-product, re-board, scaffold-suite, qa-report, evidence-retention, rollup, retro-learn, whats-new, skill-review, perf-analysis, demo, qa-help, agentswitch, model-setup
 

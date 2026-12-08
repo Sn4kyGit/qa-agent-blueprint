@@ -294,6 +294,27 @@ cfg_check "instructions not duplicated" "$TARGET/opencode.json" \
   "len([i for i in cfg['instructions'] if 'ROUTER.md' in str(i)]) == 1"
 
 echo
+echo "== install ownership state (.qa-blueprint-install.json) =="
+# ECC adoption WS-C: install.sh records what it wrote (link/merge/seed ops),
+# so uninstall/move reverse exactly that. opencode mode records its links.
+STATE="$TARGET/.qa-blueprint-install.json"
+assert_file "opencode writes install state" "$STATE"
+if [ -f "$STATE" ]; then
+  python3 - "$STATE" <<'PY' >/dev/null 2>&1
+import json, sys
+st = json.load(open(sys.argv[1]))
+assert st.get("schema_version") == 2, "schema_version"
+assert st.get("mode") == "opencode", f"mode={st.get('mode')}"
+ops = st.get("operations") or []
+actions = {op.get("action") for op in ops}
+assert {"link", "merge", "seed"} <= actions, f"actions={actions}"
+assert all(op.get("path") for op in ops), "op without path"
+PY
+  [ $? -eq 0 ] && pass "opencode state records link/merge/seed operations" \
+    || fail "opencode state records link/merge/seed operations" "schema or operations[] shape unexpected"
+fi
+
+echo
 echo "== uninstall removes our links, keeps foreign content =="
 OUT="$("$INSTALL" --mode opencode --target "$TARGET3" --uninstall --yes 2>&1)"
 if [ $? -ne 0 ]; then fail "uninstall exits 0" "$(printf '%s' "$OUT" | tail -3)"; else pass "uninstall exits 0"; fi
@@ -307,6 +328,7 @@ assert_no_file "compat .claude link removed" "$TARGET/.claude"
 assert_no_file "compat docs link removed"    "$TARGET/docs"
 assert_no_file "NOTICE link removed"          "$TARGET/NOTICE"
 assert_file    "seeded secrets file kept (user data)" "$TARGET/.env.playwright-secrets"
+assert_no_file "install state cleared on uninstall" "$TARGET/.qa-blueprint-install.json"
 
 echo
 echo "== move relocates a QA home (--move) =="
@@ -333,6 +355,17 @@ cfg_check  "move: instructions in moved config" "$TARGET5/opencode.json" \
   "len([i for i in cfg['instructions'] if 'ROUTER.md' in str(i)]) == 1"
 cfg_check  "move: consumer agent model/variant overrides survive" "$TARGET5/opencode.json" \
   "cfg['agent']['test-executor-deep'] == {'model':'openrouter/move-deep','variant':'max'} and cfg['agent']['test-automator-cheap'] == {'model':'openrouter/move-cheap','variant':'low'}"
+assert_file    "move: new home carries install state" "$TARGET5/.qa-blueprint-install.json"
+assert_no_file "move: old home install state cleared" "$TARGET4/.qa-blueprint-install.json"
+if [ -f "$TARGET5/.qa-blueprint-install.json" ]; then
+  python3 -c "
+import json, sys
+st = json.load(open('$TARGET5/.qa-blueprint-install.json'))
+actions = {op.get('action') for op in st.get('operations') or []}
+sys.exit(0 if 'move' in actions and 'link' in actions else 1)
+" 2>/dev/null && pass "move state records move + link operations" \
+    || fail "move state records move + link operations" "actions missing from new home state"
+fi
 assert_no_file "move: old router link removed" "$TARGET4/.opencode/ROUTER.md"
 assert_no_file "move: old compat link removed" "$TARGET4/.claude"
 assert_no_file "move: old data gone"           "$TARGET4/projects"

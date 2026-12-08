@@ -57,7 +57,7 @@ Check the project bridge file `.agents/qa-project-context/<KEY>.md` first — if
 Functional tests assert behavior ("clicking Submit shows a success message"). Visual tests assert appearance ("the success message is green, correctly positioned, and does not overlap the form"). Both are needed. Visual tests complement functional tests; they do not replace them.
 
 ### 2. Baseline management is the hard part
-Taking screenshots is easy. Managing baselines — updating them when design changes intentionally, reviewing diffs, coordinating approvals across a team — is the real challenge. Invest in the review workflow early.
+Taking screenshots is easy. Managing baselines — updating them when design changes intentionally, reviewing diffs, coordinating approvals across a team — is the real challenge. Invest in the review workflow early. **A missing baseline is `INCONCLUSIVE`, never a silent PASS**: with nothing to compare against there is no visual verdict — report that a baseline must be captured (and capture it as part of the run), never a clean run.
 
 ### 3. Dynamic content causes false positives
 Any content that changes between runs (timestamps, avatars, ads, random IDs) produces pixel differences that are not real regressions. Aggressively mask or freeze it. A suite with a 10% false-positive rate gets ignored within a month. Hosted tools (Percy's Visual Review Agent, Chromatic AI triage) now auto-filter a large share of these — but masking and freezing remain your first line of defense regardless of tool.

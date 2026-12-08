@@ -18,6 +18,11 @@ format — see `.claude/agents/bug-reporter.md` for its full process.
    `projects/<KEY>/templates/bug-report.md`, plus
    `projects/<KEY>/PROJECT.md` → "Reporting" for the severity/priority mapping,
    fills every template section, attaches evidence, and checks for duplicates.
+   The report states the **regression protection the fix must ship** — the
+   TC-ID/TEST-ID to add or extend, or the documented manual exit that replaces
+   it. A defect is never closed without one
+   (`.claude/rules/core/evidence-policy.md` → "A defect is not closed without
+   regression protection").
 3. If the project's report format is `jira-cloud`, remember: no pipe tables in
    ADF — see `docs/rules/testing/jira-confluence.md`.
 4. Return the created/updated ticket key to the user (or to the calling skill,

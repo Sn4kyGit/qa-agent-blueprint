@@ -86,6 +86,11 @@ file is generated there, never hand-written.
 
 ## Step 1: Extract the implicit repro
 
+For symptoms in AI-assisted code, the recurring defect shapes in
+`../failure-analysis/references/ai-defect-patterns.md` (path mismatch,
+omission, error-state leakage, missing rollback) order where to look first —
+hypotheses only; evidence decides.
+
 A thin report ("Checkout is broken, order total is wrong sometimes") names a symptom, not a
 path. Before any code, extract or ask for every reproducibility dimension. Never invent the
 repro steps from imagination, and never theorize a root cause yet — both come after the bug

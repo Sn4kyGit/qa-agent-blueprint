@@ -38,6 +38,11 @@ def _base_model(model: str) -> str:
     """Strip gateway/provider prefix: gw-gpt-6-astra → gpt-6-astra, deepseek/deepseek-reasoner → deepseek-reasoner."""
     name = str(model or "").split("@", 1)[0]
     slug = name.rsplit("/", 1)[-1].split(":", 1)[0].lower()
+    # Strip known gateway prefixes
+    for prefix in ("gw-", "gateway-"):
+        if slug.startswith(prefix):
+            slug = slug[len(prefix):]
+            break
     return slug
 
 
@@ -126,6 +131,6 @@ def get_model_context_window(model: str) -> Optional[int]:
         "claude-sonnet-5-5": 200_000,
         "gemini-4-carbon": 1_000_000,
         "gemini-2.5-pro": 2_000_000,
-        "nvidia/nemotron-3-ultra-550b-a55b:free": 1_000_000,
+        "nemotron-3-ultra-550b-a55b": 1_000_000,
     }
     return known.get(_base_model(model))

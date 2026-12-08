@@ -242,6 +242,147 @@ backup_file() { # <file> — create .bak-<timestamp> copy; no-op in dry-run
   report BACKUP "backup" "$f → $f.bak-$TS"
 }
 
+# --- install ownership state (WS-C, docs/ecc-adoption-plan-2026-12-08.md) -----
+# Extends the H18 version stamp (.qa-blueprint-install.json) into a full
+# ownership record: schema_version 2 adds an operations[] log. The stamp is
+# written before the first mutation and each operation is recorded at its
+# success site (write-ahead), so --uninstall/--move and /agentswitch can
+# reverse exactly what this run wrote. Only operations that actually happened
+# are recorded — a SKIPPED foreign file must never be reversed later — and
+# exact duplicates collapse (idempotent re-runs). Installs without
+# operations[] (pre-WS-C) fall back to the pattern-matching behavior that has
+# always driven uninstall. Requires python3 or jq (same as the .mcp.json
+# merge); without either the install aborts BEFORE any mutation.
+STATE_FILE=""
+STATE_MODE=""
+STATE_INSTALLED_AT=""
+STATE_OPS=()
+
+state_init_at() { # <mode> <target-dir> — write the stamp before any mutation
+  [ "$DRY_RUN" -eq 1 ] && return 0
+  STATE_MODE="$1"
+  STATE_FILE="$2/.qa-blueprint-install.json"
+  STATE_OPS=()
+  STATE_INSTALLED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  command -v python3 >/dev/null 2>&1 || command -v jq >/dev/null 2>&1 \
+    || { err "no python3/jq available — cannot write the install state (write-ahead required before any mutation)"; exit 1; }
+  # Re-runs append: keep operations recorded by earlier installer runs.
+  if [ -f "$STATE_FILE" ] && command -v python3 >/dev/null 2>&1; then
+    local prev
+    prev="$(python3 -c '
+import json, sys
+try:
+    st = json.load(open(sys.argv[1]))
+    for o in (st.get("operations") or []):
+        print("%s|%s|%s" % (o.get("action", ""), o.get("path", ""), o.get("backup") or ""))
+except Exception:
+    pass' "$STATE_FILE" 2>/dev/null || true)"
+    if [ -n "$prev" ]; then
+      while IFS= read -r _op; do STATE_OPS+=("$_op"); done <<< "$prev"
+    fi
+  fi
+  state_flush
+}
+
+state_init() { # <mode> — against $TARGET
+  state_init_at "$1" "$TARGET"
+}
+
+state_record() { # <action> <path> [backup] — call at the success site (write-ahead)
+  [ "$DRY_RUN" -eq 1 ] && return 0
+  if [ -z "$STATE_FILE" ]; then
+    state_init "$MODE"
+  fi
+  [ -n "$STATE_FILE" ] || return 0
+  local a="$1" p="$2" b="${3:-}" raw ra rp
+  for raw in "${STATE_OPS[@]-}"; do
+    [ -n "$raw" ] || continue
+    ra="${raw%%|*}"; rp="${raw#*|}"; rp="${rp%|*}"
+    [ "$ra" = "$a" ] && [ "$rp" = "$p" ] && return 0
+  done
+  STATE_OPS+=("$a|$p|$b")
+  state_flush
+}
+
+state_flush() {
+  [ -n "$STATE_FILE" ] || return 0
+  local bp_version
+  bp_version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$REPO_ROOT/.claude-plugin/plugin.json" | head -1)"
+  if command -v python3 >/dev/null 2>&1; then
+    QA_BP_VERSION="${bp_version:-unknown}" STATE_MODE="$STATE_MODE" \
+    STATE_INSTALLED_AT="$STATE_INSTALLED_AT" \
+      python3 - "$STATE_FILE" "${STATE_OPS[@]-}" <<'PY' || { err "cannot write install state $STATE_FILE"; exit 1; }
+import json, os, sys
+path = sys.argv[1]
+ops = []
+for raw in sys.argv[2:]:
+    if not raw:
+        continue
+    action, _, rest = raw.partition("|")
+    p, _, backup = rest.partition("|")
+    ops.append({"action": action, "path": p, "backup": backup or None})
+try:
+    with open(path) as fh:
+        st = json.load(fh)
+except Exception:
+    st = {}
+st["blueprint_version"] = os.environ.get("QA_BP_VERSION", "unknown")
+st["mode"] = os.environ.get("STATE_MODE") or st.get("mode", "unknown")
+st["installed_at"] = (
+    os.environ.get("STATE_INSTALLED_AT")
+    or st.get("installed_at")
+    or __import__("datetime").datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+)
+st["schema_version"] = 2
+st["operations"] = ops
+tmp = path + ".tmp"
+with open(tmp, "w") as fh:
+    json.dump(st, fh, indent=2)
+    fh.write("\n")
+os.replace(tmp, path)
+PY
+  elif command -v jq >/dev/null 2>&1; then
+    local ops_json="[]" raw a p b
+    for raw in "${STATE_OPS[@]-}"; do
+      [ -n "$raw" ] || continue
+      a="${raw%%|*}"; b="${raw##*|}"; p="${raw#*|}"; p="${p%|*}"
+      ops_json="$(printf '%s' "$ops_json" | jq --arg a "$a" --arg p "$p" --arg b "$b" \
+        '. + [{action:$a, path:$p, backup:(if $b=="" then null else $b end)}]')"
+    done
+    jq -n --arg bv "${bp_version:-unknown}" --arg mode "$STATE_MODE" \
+      --arg at "$STATE_INSTALLED_AT" --argjson ops "$ops_json" \
+      '{blueprint_version:$bv, mode:$mode, installed_at:$at, schema_version:2, operations:$ops}' \
+      > "$STATE_FILE" || { err "cannot write install state $STATE_FILE"; exit 1; }
+  fi
+}
+
+state_reverse_links() { # reverse recorded link ops the pattern matcher may miss
+  [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  local line p cur
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    p="$TARGET/${line#|}"
+    [ -L "$p" ] || continue
+    cur="$(readlink "$p")"
+    case "$cur" in
+      "$REPO_ROOT"|"$REPO_ROOT"/*) rm "$p"; report REMOVED "${line#|}" "symlink removed (state replay)" ;;
+      *) report SKIPPED "${line#|}" "symlink points elsewhere — left untouched (state replay)" ;;
+    esac
+  done < <(python3 -c '
+import json, sys
+try:
+    st = json.load(open(sys.argv[1]))
+    for o in (st.get("operations") or []):
+        if o.get("action") == "link":
+            print("|" + o.get("path", ""))
+except Exception:
+    pass' "$STATE_FILE" 2>/dev/null || true)
+}
+
+state_clear() { [ -n "$STATE_FILE" ] && rm -f "$STATE_FILE"; }
+
+
 # Strip trailing blank lines from a file (in place)
 strip_trailing_blank_lines() {
   local f="$1"
@@ -869,12 +1010,14 @@ autonomously and always deliver evidence under
 <!-- <<< qa-agent-blueprint -->
 EOF
     report MERGED "CLAUDE.md" "managed router block appended — your content untouched"
+    state_record merge "CLAUDE.md"
   else
     if [ "$DRY_RUN" -eq 1 ]; then
       report DRY-RUN "CLAUDE.md" "would copy blueprint router CLAUDE.md (none exists)"
     else
       cp -p "$REPO_ROOT/CLAUDE.md" "$f"
       report ADDED "CLAUDE.md" "blueprint router copied (no existing CLAUDE.md)"
+      state_record copy "CLAUDE.md"
     fi
   fi
 }
@@ -885,6 +1028,7 @@ integrate_dot_claude() {
     report SKIPPED "rules" "$NS_RULES already integrated (identical)"
   else
     copy_tree "$REPO_ROOT/.claude/rules" "$TARGET/$NS_RULES" "rules"
+    state_record copy "$NS_RULES"
   fi
 
   # Hooks → namespaced
@@ -892,18 +1036,21 @@ integrate_dot_claude() {
     report SKIPPED "hooks" "$NS_HOOKS already integrated (identical)"
   else
     copy_tree "$REPO_ROOT/.claude/hooks" "$TARGET/$NS_HOOKS" "hooks"
+    state_record copy "$NS_HOOKS"
   fi
 
   if [ -d "$TARGET/.claude/scripts" ] && source_dir_matches_installed "$REPO_ROOT/.claude/scripts" "$TARGET/.claude/scripts"; then
     report SKIPPED "scripts" ".claude/scripts already integrated (identical)"
   else
     copy_tree "$REPO_ROOT/.claude/scripts" "$TARGET/.claude/scripts" "scripts"
+    state_record copy ".claude/scripts"
   fi
 
   if [ -d "$TARGET/.claude/schemas" ] && source_dir_matches_installed "$REPO_ROOT/.claude/schemas" "$TARGET/.claude/schemas"; then
     report SKIPPED "schemas" ".claude/schemas already integrated (identical)"
   else
     copy_tree "$REPO_ROOT/.claude/schemas" "$TARGET/.claude/schemas" "schemas"
+    state_record copy ".claude/schemas"
   fi
 
   # Skills → per-skill collision check
@@ -937,6 +1084,7 @@ integrate_dot_claude() {
         cp -r "$s" "$TARGET/.claude/skills/$name"
         register_copied_dir "$TARGET/.claude/skills/$name"
         report ADDED "skills" ".claude/skills/$name/"
+        state_record copy ".claude/skills/$name"
       fi
     fi
   done
@@ -957,6 +1105,7 @@ integrate_dot_claude() {
       cp -p "$REPO_ROOT/.claude/skills/THIRD_PARTY_NOTICES.md" "$TARGET/.claude/skills/THIRD_PARTY_NOTICES.md"
       ADDED_FILES+=("$TARGET/.claude/skills/THIRD_PARTY_NOTICES.md")
       report ADDED "skills" ".claude/skills/THIRD_PARTY_NOTICES.md"
+      state_record copy ".claude/skills/THIRD_PARTY_NOTICES.md"
     fi
   fi
 
@@ -983,6 +1132,7 @@ integrate_dot_claude() {
         cp -p "$a" "$TARGET/.claude/agents/$name"
         ADDED_FILES+=("$TARGET/.claude/agents/$name")
         report ADDED "agents" ".claude/agents/$name"
+        state_record copy ".claude/agents/$name"
       fi
     fi
   done
@@ -1000,6 +1150,7 @@ integrate_dot_claude() {
     else
       cp -p "$REPO_ROOT/.claudeignore" "$TARGET/.claudeignore"
       report ADDED ".claudeignore" "blueprint .claudeignore copied"
+      state_record copy ".claudeignore"
     fi
   fi
 }
@@ -1023,6 +1174,7 @@ integrate_mcp_json() {
     else
       cp -p "$REPO_ROOT/.mcp.json" "$t"
       report ADDED ".mcp.json" "blueprint .mcp.json copied (playwright + atlassian)"
+      state_record copy ".mcp.json"
     fi
     return 0
   fi
@@ -1215,6 +1367,7 @@ PY
         jq --arg n "$name" --argjson cfg "$(jq --arg n "$name" '.mcpServers[$n]' "$REPO_ROOT/.mcp.json")" \
            '.mcpServers[$n] = $cfg' "$t" > "$tmp" && mv "$tmp" "$t"
         report MERGED ".mcp.json" "added server '$name'"
+        state_record merge ".mcp.json"
       fi
     done
   fi
@@ -1251,6 +1404,7 @@ with open(os.environ["QA_TARGET_SETTINGS"], "w") as f:
     f.write("\n")
 PY
       report ADDED "settings.json" "created with blueprint permissions + namespaced hooks"
+      state_record copy ".claude/settings.json"
     fi
     return 0
   fi
@@ -1331,6 +1485,7 @@ if changed and not dry:
 PY
   consume_report_lines < <(QA_BP_SETTINGS="$REPO_ROOT/.claude/settings.json" QA_TARGET_SETTINGS="$t" \
     QA_BACKUP="$t.bak-$TS" QA_HOOK_NS="$NS_HOOKS" QA_DRY="$DRY_RUN" python3 "$_py_settings_merge")
+  state_record merge ".claude/settings.json"
   rm -f "$_py_settings_merge"
 }
 
@@ -1343,6 +1498,7 @@ integrate_gitignore() {
     else
       cp -p "$REPO_ROOT/.gitignore" "$t"
       report ADDED ".gitignore" "blueprint .gitignore copied"
+      state_record copy ".gitignore"
     fi
     return 0
   fi
@@ -1371,6 +1527,7 @@ integrate_gitignore() {
     printf '%s\n' "$GITIGNORE_BLOCK_END"
   } >> "$t"
   report MERGED ".gitignore" "managed block appended with ${#missing[@]} missing entries (${missing[*]})"
+  state_record merge ".gitignore"
 }
 
 check_browser_console_level() {
@@ -1402,6 +1559,7 @@ integrate_dirs() {
       else
         cp -r "$REPO_ROOT/$d" "$TARGET/$d"
         report ADDED "$d/" "created from blueprint scaffold"
+        state_record copy "$d"
       fi
     fi
   done
@@ -1427,6 +1585,7 @@ integrate_dirs() {
 # SHOP_QA_STANDARD_PASSWORD=replace-me
 EOF
     report ADDED ".env.playwright-secrets" "secrets template created (gitignored)"
+    state_record seed ".env.playwright-secrets"
   fi
 
   # Browser preferences live in a consumer-owned config file referenced by the
@@ -1448,6 +1607,7 @@ EOF
 }
 EOF
     report ADDED ".playwright-mcp.config.json" "browser config created — headful = launchOptions.headless false (applies after restart)"
+    state_record seed ".playwright-mcp.config.json"
   fi
 }
 
@@ -1826,6 +1986,9 @@ EOF
   fi
 
   next_step "Review remaining .bak-$TS files and delete them once satisfied"
+  STATE_FILE="$TARGET/.qa-blueprint-install.json"
+  state_reverse_links
+  state_clear
 }
 
 # =================================================================================
@@ -1885,6 +2048,7 @@ else:
     print("SKIPPED|settings.json|marketplace and plugin already enabled")
 PY
   consume_report_lines < <(QA_SETTINGS="$f" QA_SOURCE="$REPO_ROOT" python3 "$_py")
+  state_record merge ".claude/settings.json"
   rm -f "$_py"
 }
 
@@ -2067,6 +2231,7 @@ integrate_docs() {
     return 0
   fi
   copy_tree "$REPO_ROOT/docs" "$TARGET/docs/qa-blueprint" "docs"
+  state_record copy "docs/qa-blueprint"
 }
 
 integrate_notice_at() {
@@ -2082,6 +2247,7 @@ integrate_notice_at() {
   else
     cp -p "$REPO_ROOT/NOTICE" "$destination"
     report ADDED "NOTICE" "${destination#"$TARGET"/}"
+    state_record copy "${destination#"$TARGET"/}"
   fi
 }
 
@@ -2127,12 +2293,12 @@ run_integrate() {
   integrate_notices
   rewrite_namespaced_paths   # must run AFTER every copy — it rewrites what was added
 
-  # H18 (0.18.8): record the installed blueprint version so cross-version
-  # updates and uninstalls can distinguish "ours" from "modified after install".
-  local bp_version
-  bp_version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$REPO_ROOT/.claude-plugin/plugin.json" | head -1)"
-  printf '{"blueprint_version":"%s","mode":"integrate","installed_at":"%s"}\n' \
-    "${bp_version:-unknown}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$TARGET/.qa-blueprint-install.json"
+  # H18 (0.18.8) + WS-C (schema_version 2): the version stamp and the full
+  # operations[] ownership log live together in .qa-blueprint-install.json,
+  # written write-ahead by the state machinery above. The final init keeps the
+  # H18 semantics (fresh installed_at on every run, version recorded even when
+  # this re-run added no new operations) without ever overwriting the log.
+  state_init integrate
 
   next_step "Run: claude mcp list → authenticate the 'atlassian' server via /mcp (OAuth 2.1)"
   next_step "Start Claude Code in $TARGET and run /onboard-project to onboard your first project"
@@ -2237,6 +2403,7 @@ opencode_link() {
       if [ "$DRY_RUN" -eq 1 ]; then dry "relink $link -> $src (stale link into an old blueprint checkout: $cur)"; return 0; fi
       ln -sfn "$src" "$link"
       report MERGED "$link" "relinked -> $src (was $cur)"
+      state_record link "${link#"$TARGET"/}"
     else
       report WARN "$link" "foreign symlink (-> $cur) left untouched — point it at $src yourself if intended"
     fi
@@ -2250,6 +2417,7 @@ opencode_link() {
   mkdir -p "$(dirname "$link")"
   ln -s "$src" "$link"
   report ADDED "$link" "-> $src"
+  state_record link "${link#"$TARGET"/}"
 }
 
 opencode_plugin_shim() {
@@ -2269,6 +2437,7 @@ opencode_plugin_shim() {
       "$REPO_ROOT"|"$REPO_ROOT/"*|*qa-agent-blueprint*|*qa-blueprint*)
         if [ "$DRY_RUN" -eq 1 ]; then dry "replace symlinked .opencode/plugins with real shim dir"; return 0; fi
         rm -f "$dir"; mkdir -p "$dir"
+        state_record copy ".opencode/plugins"
         report MERGED ".opencode/plugins" "symlink -> real dir (opencode 2.x plugin discovery)" ;;
       *) report WARN ".opencode/plugins" "foreign symlink (-> $cur) left untouched"; return 0 ;;
     esac
@@ -2291,6 +2460,7 @@ opencode_plugin_shim() {
   mkdir -p "$dir"
   printf '%s' "$content" > "$shim"
   report ADDED ".opencode/plugins/qa-blueprint.ts" "real shim re-exporting repo plugin (opencode 2.x)"
+  state_record seed ".opencode/plugins/qa-blueprint.ts"
 }
 
 opencode_notice_links() {
@@ -2327,6 +2497,7 @@ opencode_seed_files() {
 # SHOP_QA_STANDARD_PASSWORD=replace-me
 SECRETS_TEMPLATE
     report ADDED ".env.playwright-secrets" "comment-only placeholder — fill in your test users"
+    state_record seed ".env.playwright-secrets"
     # Gitignore only if inside a git repo and not already ignored (same
     # conditions as the plugin bootstrap; git itself may be unavailable).
     if command -v git >/dev/null 2>&1 \
@@ -2334,6 +2505,7 @@ SECRETS_TEMPLATE
        && ! git -C "$TARGET" check-ignore -q .env.playwright-secrets 2>/dev/null; then
       printf '\n# QA Agent Blueprint — Playwright MCP secrets, never commit\n.env.playwright-secrets\n' >> "$TARGET/.gitignore"
       report ADDED ".gitignore" ".env.playwright-secrets entry"
+      state_record merge ".gitignore"
     fi
   fi
   if [ -e "$cfg" ]; then
@@ -2352,6 +2524,7 @@ SECRETS_TEMPLATE
 }
 BROWSER_CONFIG
     report ADDED ".playwright-mcp.config.json" "headless + isolated defaults — edit for a visible browser"
+    state_record seed ".playwright-mcp.config.json"
   fi
 }
 
@@ -2390,11 +2563,13 @@ PY
     backup_file "$legacy"
     mv "$legacy" "$cfg"
     report MERGED "opencode.jsonc" "migrated to opencode.json; original backup kept"
+    state_record merge "opencode.json"
   fi
   if [ ! -f "$cfg" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then dry "write opencode.json from template"; return 0; fi
     cp "$tpl" "$cfg"
     report ADDED "opencode.json" "from opencode.template.jsonc (mcp contract, instructions, permission denies, subagent_depth 2)"
+    state_record copy "opencode.json"
     return 0
   fi
   if [ "$DRY_RUN" -eq 1 ]; then dry "merge template into existing opencode.json"; return 0; fi
@@ -2567,6 +2742,7 @@ with open(sys.argv[2], "w") as fh:
     fh.write("\n")
 PY
   report MERGED "opencode.json" "template merged (existing mcp names kept, local playwright contract flags fixed additively, comments flattened — backup kept)"
+  state_record merge "opencode.json"
 }
 
 opencode_uninstall() {
@@ -2606,6 +2782,9 @@ opencode_uninstall() {
   report SKIPPED "opencode.json" "merged keys left in place (harmless without the links) — remove the mcp/instructions/permission entries by hand if you want them gone"
   report SKIPPED "seed files" ".env.playwright-secrets / .playwright-mcp.config.json kept — they are your data"
   next_step "Review $TARGET/opencode.json for leftover blueprint keys"
+  STATE_FILE="$TARGET/.qa-blueprint-install.json"
+  state_reverse_links
+  state_clear
 }
 
 run_opencode_mode() {
@@ -2685,6 +2864,7 @@ run_opencode_move() {
     if [ "$DRY_RUN" -eq 1 ]; then dry "move $old/$item → $new/$item"; continue; fi
     mv "$old/$item" "$new/$item"
     report MOVED "$item" "$old → $new"
+    STATE_FILE="$new/.qa-blueprint-install.json"; STATE_MODE="move"; state_record move "$item"
   done
 
   # 2. link the surface in the new home (seeds/merge skip what the move carried over)
@@ -2769,6 +2949,7 @@ shared_prepare_claude() {
       rm "$TARGET/.claude"
       mkdir "$TARGET/.claude"
       report MERGED ".claude/" "opencode compatibility link migrated to a real directory"
+      state_record copy ".claude"
     fi
   elif [ -d "$TARGET/.claude" ]; then
     report SKIPPED ".claude/" "real consumer directory kept"
@@ -2777,6 +2958,7 @@ shared_prepare_claude() {
   else
     mkdir -p "$TARGET/.claude"
     report ADDED ".claude/" "real consumer directory created"
+    state_record copy ".claude"
   fi
 }
 
@@ -2790,6 +2972,7 @@ shared_scaffold() {
       mkdir "$TARGET/.agents"
       cp -R "$REPO_ROOT/.agents/." "$TARGET/.agents/"
       report MERGED ".agents/" "opencode compatibility link migrated to consumer-owned data; existing bridge files preserved"
+      state_record copy ".agents"
     fi
   fi
   for d in projects evidence .agents; do
@@ -2800,6 +2983,7 @@ shared_scaffold() {
     else
       mkdir -p "$TARGET/$d"
       report ADDED "$d/" "real consumer directory created"
+      state_record copy "$d"
     fi
   done
   if [ -d "$TARGET/memory" ]; then
@@ -2809,6 +2993,7 @@ shared_scaffold() {
   else
     cp -r "$REPO_ROOT/memory" "$TARGET/memory"
     report ADDED "memory/" "blueprint memory scaffold seeded"
+    state_record seed "memory"
   fi
   if [ -e "$TARGET/.qa-home" ]; then
     report SKIPPED ".qa-home" "exists — left untouched"
@@ -2817,6 +3002,7 @@ shared_scaffold() {
   else
     printf 'qa-agent-blueprint home — resolved by walk-up from any subfolder\n' > "$TARGET/.qa-home"
     report ADDED ".qa-home" "QA home marker created"
+    state_record seed ".qa-home"
   fi
 }
 
@@ -2845,6 +3031,7 @@ shared_claude_md() {
     else
       cp -p "$REPO_ROOT/CLAUDE.md" "$f"
       report ADDED "CLAUDE.md" "full shared blueprint router copied"
+      state_record copy "CLAUDE.md"
     fi
     return 0
   fi
@@ -3200,6 +3387,9 @@ shared_uninstall() {
   report SKIPPED "consumer config" ".mcp.json, seed files and enabledPlugins=false left untouched"
   report SKIPPED "consumer data" "projects/, memory/, evidence/, .agents/ and .qa-home left untouched"
   next_step "Re-enable qa-agent-blueprint@qa-agent-blueprint-marketplace manually if you want to return to plugin mode; shared uninstall leaves the project false entry unchanged"
+  STATE_FILE="$TARGET/.qa-blueprint-install.json"
+  state_reverse_links
+  state_clear
 }
 
 check_prereqs_shared() {

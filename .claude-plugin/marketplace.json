@@ -3,11 +3,11 @@
   "owner": {
     "name": "qa-agent-blueprint"
   },
-  "description": "Self-hosted marketplace for the QA Agent Blueprint — ticket-driven QA testing (JIRA in, tested ticket out) with mandatory evidence and a learning loop.",
+  "description": "Self-hosted marketplace for the QA Agent Blueprint \u2014 ticket-driven QA testing (JIRA in, tested ticket out) with mandatory evidence and a learning loop.",
   "plugins": [
     {
       "name": "qa-agent-blueprint",
-      "version": "0.28.0",
+      "version": "0.29.0",
       "source": "./",
       "description": "Ticket-driven QA Manager + Tester: reads JIRA tickets, tests via Playwright MCP/CLI, always delivers evidence, reports per project spec, and learns from mistakes."
     }

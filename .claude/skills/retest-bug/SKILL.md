@@ -66,7 +66,12 @@ remaining orchestration to `qa-manager`.
     whole application. Prefer the fixed flow's **Neighbors** from confirmed Areas in
     the routed `flow-map.md` and record that provenance. `Unconfirmed candidates`,
     basis-less Neighbors and stale or absent maps are not binding scope: use
-    risk-based judgment around the actual defect instead. Keep the sweep in the same
+    risk-based judgment around the actual defect instead. When the change plausibly
+    touches an area the map cannot confirm (an unverified dependency edge,
+    seeded-only knowledge), an all-green sweep never implies complete coverage:
+    either sweep that adjacent check as one of the 2–4, or name the unverified gap
+    explicitly in the report — an affected unverified edge is stated, never
+    silently skipped. Keep the sweep in the same
     mode, with live observation only where a
    real escalation trigger requires it. When a pre-fix build/commit is available,
    proving the old failure there and the fix on the expected build is stronger
@@ -79,7 +84,11 @@ remaining orchestration to `qa-manager`.
    and reporting stay unchanged.
  8. Produce and validate schema-v2 `run.json` and `execution_summary.json` plus all
     mandatory evidence with `validate-evidence.py`; malformed new evidence blocks
-    reporting and historical files are not rewritten. Then use `report-to-jira` on
+    reporting and historical files are not rewritten. Before any closing
+    transition, verify the fix's **regression protection** exists — the linked
+    TC-ID/TEST-ID/suite case or the documented manual exit
+    (`.claude/rules/core/evidence-policy.md`): a green re-test without it does
+    not close the defect. Then use `report-to-jira` on
     PASS and the classified FAIL/BLOCKED/NEEDS_REVIEW paths as in `test-ticket`.
     NO_TEST posts nothing; NEEDS_REVIEW is interactive-only and proposal-comment
     only, while headless brittle/outdated tests stay FAIL. The summary's `skills_used` names every skill this re-test
@@ -99,3 +108,8 @@ flow.
 
 After classification as a product defect, file it as a **new** bug via `bug-report`
 (do not conflate it with the original ticket) and cross-reference both tickets.
+Attribute every failing check to its cause before reporting: a check that was
+already red on the pre-fix build is **pre-existing debt** — recorded as such,
+never blamed on the fix — and only failures the fix's change window explains
+count against the fix. Small, single-purpose sweep batches make that attribution
+possible; say `basis: pre-existing` or `basis: fix-induced` per failing check.

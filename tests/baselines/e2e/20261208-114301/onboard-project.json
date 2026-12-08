@@ -1,0 +1,27 @@
+{
+  "workflow": "onboard-project",
+  "mode": "new",
+  "status": "placeholder",
+  "note": "Real baseline requires mock provider setup. This documents expected behavior.",
+  "expected_steps": [
+    "preflight",
+    "intake",
+    "readiness",
+    "recon",
+    "planning",
+    "execution",
+    "verification",
+    "reporting"
+  ],
+  "expected_artifacts": [
+    "execution_summary.json",
+    "run.json",
+    "verdict.json",
+    "evidence/<KEY>/<TICKET>/<TS>/"
+  ],
+  "quality_gates": {
+    "evidence_required": true,
+    "validator_passes": true,
+    "court_skipped_fastpath": true
+  }
+}

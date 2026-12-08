@@ -316,7 +316,7 @@ else:
 #     of the same name, and every entry-point skill has a command wrapper.
 ENTRY_POINTS = [
     "agentswitch", "bug-report", "deploy-to-stage", "evidence-retention", "exploratory-testing", "failure-analysis",
-    "onboard-product", "onboard-project", "perf-analysis", "qa-help", "qa-report", "re-board",
+    "model-switch", "onboard-product", "onboard-project", "perf-analysis", "qa-help", "qa-report", "re-board",
     "recon", "report-to-jira", "retest-bug", "retro-learn", "rollup", "scaffold-suite",
     "skill-review", "test-automation", "test-ticket", "whats-new", "model-setup",
 ]
@@ -330,7 +330,7 @@ expected_cmds = set(ENTRY_POINTS) | {"demo"}
 if missing:
     fail("every entry-point skill has a command wrapper", f"missing commands: {', '.join(missing)}")
 elif cmds != expected_cmds:
-    fail("command inventory is exactly the 24 expected commands",
+    fail(f"command inventory is exactly the {len(expected_cmds)} expected commands",
          f"missing={sorted(expected_cmds - cmds)}, extra={sorted(cmds - expected_cmds)}")
 else:
     ok(f"command <-> skill parity ({len(cmds)} commands)")
@@ -490,11 +490,14 @@ def fail(name, why):
     fails += 1
     print(f"FAIL  {name}\n      {why}")
 
-AGENTS = [
-    "test-executor", "test-executor-cheap", "test-executor-deep",
-    "test-automator", "test-automator-cheap", "test-automator-deep",
-    "qa-manager", "failure-analyst", "bug-reporter",
-]
+# ECC adoption WS-B (P0 finding 2026-12-08): parity previously covered 9 of 12
+# agents — the verdict court trio was never checked. Derive the list from the
+# inventory instead of hardcoding; the "exactly 12 expected agents" checks in
+# the blocks above pin the count.
+AGENTS = sorted(
+    os.path.basename(p)[:-3]
+    for p in glob.glob(os.path.join(root, ".claude", "agents", "*.md"))
+)
 
 def body(text):
     m = re.match(r"^---\n.*?\n---\n", text, re.S)
@@ -593,10 +596,10 @@ else:
     claude = open(claude_path).read()
     router = open(router_path).read()
     allowed = [
-        (r"A Stop hook enforces this\.",
-         r"The evidence gate enforces\s+this \(no JIRA verdict without evidence, end-of-session reminder\)\."),
-        (r"The Stop hook blocks the session end without it\.",
-         r"The evidence gate blocks JIRA reporting and\s+re-engages the session without it\."),
+        (r"Stop hook enforces\.",
+         r"Evidence gate enforces\."),
+        (r"Stop hook blocks without it\.",
+         r"Evidence gate blocks JIRA reporting without it\."),
         (r"headless `claude -p` runs",
          r"headless runs \(`opencode run`, `claude -p`\)"),
     ]
@@ -704,4 +707,118 @@ sys.exit(fails)
 PY
 FAILS_E=$?
 
-exit $((FAILS_A + FAILS_B + FAILS_C + FAILS_D + FAILS_E))
+# --- F: skill routing surfaces + inventory count sync (ECC adoption WS-E,
+#     docs/ecc-adoption-plan-2026-12-08.md checks 8+9) ---
+echo
+echo "== skill routing surfaces + inventory counts =="
+python3 - "$ROOT" <<'PY'
+import glob, json, os, re, sys
+
+root = sys.argv[1]
+fails = 0
+
+def ok(name):
+    print(f"ok    {name}")
+
+def fail(name, why):
+    global fails
+    fails += 1
+    print(f"FAIL  {name}\n      {why}")
+
+def desc_of(path):
+    """Fold-aware description extraction — same frontmatter subset as block B.
+    Joins `>-` folds with spaces so 'Not\\n  for' matches 'Not for'."""
+    text = open(path).read()
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return None
+    lines = m.group(1).split("\n")
+    i = 0
+    while i < len(lines):
+        km = re.match(r"^description:\s*(.*)$", lines[i])
+        if km:
+            val = km.group(1)
+            if val in (">-", ">", "|-", "|"):
+                parts, i = [], i + 1
+                while i < len(lines) and (lines[i].startswith("  ") or not lines[i].strip()):
+                    if lines[i].strip():
+                        parts.append(lines[i].strip())
+                    i += 1
+                return " ".join(parts) if val.startswith(">") else "\n".join(parts)
+            return val
+        i += 1
+    return None
+
+# (8) routing-surface lint (docs/opencode-port-plan.md §6: the description IS
+#     the routing surface — bilingual triggers + explicit negative route).
+#     Calibrated 2026-12-08 over all skills (adoption plan P0): observed
+#     phrasings only; "Never …" and folded "Not\nfor" count as matches.
+POS = re.compile(
+    r"use when|use for|use at|use after|use on|use by|loaded by|route .{0,80}?\s+to\b",
+    re.I,
+)
+NEG = re.compile(
+    r"not for|not when|not at|never\b|read-only|no files|write no files|stage only",
+    re.I,
+)
+skill_files = sorted(glob.glob(os.path.join(root, ".claude", "skills", "*", "SKILL.md")))
+sk_fails = fails
+for sk in skill_files:
+    name = os.path.basename(os.path.dirname(sk))
+    desc = desc_of(sk)
+    if desc is None:
+        fail(f"skill {name} description present", "no parseable description")
+        continue
+    if not POS.search(desc):
+        fail(f"skill {name} description carries a positive trigger",
+             "need a 'Use when/for/at…', 'route … to' or 'Loaded by' phrase")
+    if not NEG.search(desc):
+        fail(f"skill {name} description carries a negative route",
+             "need a 'Not for…'/'Never…' phrase so wrong requests route away")
+if fails == sk_fails:
+    ok(f"all {len(skill_files)} skill descriptions carry both routing surfaces")
+
+# (9) inventory count sync (ECC catalog.js idea): every claimed count in
+#     README.md / AGENTS.md must match reality. P0 found 36 skills claimed as
+#     35 — this check keeps README/AGENTS/`plugin details` expectations honest.
+skills_n = len(skill_files)
+agents_n = len(glob.glob(os.path.join(root, ".claude", "agents", "*.md")))
+with open(os.path.join(root, "hooks", "hooks.json")) as fh:
+    hooks_n = len(json.load(fh).get("hooks", {}))
+with open(os.path.join(root, ".mcp.json")) as fh:
+    mcp_n = len(json.load(fh).get("mcpServers", {}))
+ACTUAL = {
+    "skills": skills_n,
+    "subagents": agents_n,
+    "hooks": hooks_n,
+    "MCP servers": mcp_n,
+}
+CLAIMS = {
+    "skills": re.compile(r"(\d+) skills|Skills \((\d+)\)|the (\d+) blueprint skills"),
+    "subagents": re.compile(r"(\d+) subagents|Agents \((\d+)\)"),
+    "hooks": re.compile(r"(\d+) hooks|Hooks \((\d+)\)"),
+    "MCP servers": re.compile(r"(\d+) MCP servers|MCP servers \((\d+)\)"),
+}
+ct_fails = fails
+for fname in ("README.md", "AGENTS.md"):
+    text = open(os.path.join(root, fname)).read()
+    for what, rx in CLAIMS.items():
+        for m in rx.finditer(text):
+            claimed = int(next(g for g in m.groups() if g is not None))
+            if claimed != ACTUAL[what]:
+                fail(f"{fname} claims match reality ({what})",
+                     f"'{m.group(0)}' but the real count is {ACTUAL[what]}")
+if fails == ct_fails:
+    ok(f"inventory counts agree (skills {skills_n}, agents {agents_n}, "
+       f"hooks {hooks_n}, MCP {mcp_n})")
+
+print()
+if fails:
+    print(f"{fails} fixture(s) failed")
+else:
+    print("all fixtures passed")
+sys.exit(fails)
+PY
+FAILS_F=$?
+
+exit $((FAILS_A + FAILS_B + FAILS_C + FAILS_D + FAILS_E + FAILS_F))

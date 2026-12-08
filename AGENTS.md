@@ -14,10 +14,24 @@ task. Humans start at `README.md`.
 QA Manager + Tester layered on Claude Code / opencode (JIRA ticket in → tested ticket
 out, mandatory evidence, an adversarial verdict court, learning loop). It is the
 verification harness on top of an inner execution harness, not the execution harness
-itself. Ships 35 skills, 12 subagents, 4 hooks, and 2 MCP servers (`playwright`,
+itself. Ships 36 skills, 12 subagents, 4 hooks, and 2 MCP servers (`playwright`,
 `atlassian`). Installs into any project as a Claude Code plugin — nothing is
 copied into the consumer repo; only the user's own data (`projects/`,
 `memory/`, `evidence/`) lives there.
+
+### What each surface mechanically enforces (capability matrix)
+
+| Mechanic | Claude Code | opencode |
+|---|---|---|
+| Guard (secret files, destructive shell, shadow-mode writes) | PreToolUse hook — exit 2 blocks the tool | `tool.execute.before` throw (same message text) |
+| Evidence gate (no verdict without artifacts) | Stop hook blocks session end | write-gate on JIRA writes + session re-engagement |
+| JIRA write audit | PostToolUse hook → `evidence/.audit/jira-writes.log` | `tool.execute.after`, same log format |
+| Secrets (JIRA PAT) | `$CLAUDE_ENV_FILE` from macOS keychain | `shell.env` injection from the same resolver |
+| Session bootstrap + rules loading | SessionStart hook + lazy rules-loader hook | `session.created` event + the same loader hook |
+| Everything else (norms, skill discipline, learnings) | guidance — enforced by evals, not by hooks | same |
+
+If a harness cannot run the first four rows, it is not a supported surface —
+"the same rules in the prompt" is not enforcement.
 
 ## Setup — guided wizard, or two commands (verified end-to-end 2026-09-07, claude 2.1.263)
 
@@ -74,7 +88,7 @@ node ≥ 18, `opencode` CLI (`npm install -g opencode-ai` — you may install it
 with the user's OK), python3. Verify afterwards from the consumer:
 
 ```bash
-opencode run "list your skills"   # should show the 35 blueprint skills
+opencode run "list your skills"   # should show the 36 blueprint skills
 ```
 
 Full walkthrough incl. human steps (provider connect via `/connect`, JIRA auth,
@@ -200,7 +214,7 @@ referenced read-only from each product's `PRODUCT.md` (`App repo` field) during
 claude plugin details qa-agent-blueprint
 ```
 
-Expected inventory: `Skills (35)`, `Agents (12)`, `Hooks (4)`
+Expected inventory: `Skills (36)`, `Agents (12)`, `Hooks (4)`
 (SessionStart/Stop/PreToolUse/PostToolUse), `MCP servers (2)`.
 
 ### Skill usage and profiles — `/skill-review`

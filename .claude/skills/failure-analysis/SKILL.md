@@ -44,7 +44,10 @@ keeps the prior effective-project fallback.
 4. **Establish the change window.** From the history: `last_pass_version` → the
    deployed version. `never_passed: true` → a case that never passed cannot have
    *become* outdated; skip the "what changed" framing and compare against the
-   ticket's own acceptance criteria.
+   ticket's own acceptance criteria. For AI-assisted code changes,
+   `references/ai-defect-patterns.md` lists the recurring defect shapes
+   (path mismatch, omission, error-state leakage, missing rollback) as
+   repro-hypothesis ordering.
 5. **Ask JIRA what changed in that window.** One JQL — `project = <KEY> AND
    fixVersion in (<window>) AND statusCategory = Done`, or `resolutiondate` between
    the last pass and now where the project does not use fix versions — plus the
@@ -59,7 +62,12 @@ keeps the prior effective-project fallback.
    what the run observed, and what the candidate ticket says should now happen —
    **quoted verbatim, never paraphrased**. Then apply
    `references/classification.md`. Paraphrase is where an agent smuggles in what it
-   wants to be true. When a flow map exists (bridge file section `## Flow map`, or
+   wants to be true. Also compare the candidate change's **declared scope** (its
+   ticket description/AC or MR summary) against its actual footprint (the linked
+   MR's changed file paths): a footprint that exceeds what the change declared is
+   an undocumented change — report it as **scope drift** and never classify it as
+   a clean `test-outdated`. A test failing against behavior nobody documented is
+   failing against unreviewed change, not against its own staleness. When a flow map exists (bridge file section `## Flow map`, or
    `projects/<KEY>/[products/<PRODUCT>/]flow-map.md`): check the affected confirmed
    area's other flows for sibling cases asserting the same now-changed contract — a
    deliberate change rarely stales exactly one assertion. Name those siblings in

@@ -198,6 +198,13 @@ at graduation:** the tool's case key (e.g. `WEB-T42`, TestRail `C123`) goes next
 - Every case is reviewable in one screen: title states the outcome, preconditions present, steps
   discrete, each expected observable, test data concrete.
 - Run the lint checklist on a new case before it merges; reject non-deterministic expecteds.
+- **Evidence before "covered"**: the test file exists, its assertions verify behavior (not merely
+  "was called" or HTTP 200), the documented command exits 0, and the evidence matches the case's
+  input and expected outcome — anything less is `unverified`, not covered.
+- **Bug closure needs protection**: a defect is not fully closed without a linked case (this
+  tool's key or `TC-<CAT>-<NNN>`) or a documented manual exit with evidence
+  (`.claude/rules/core/evidence-policy.md`). "Hard to test" is not a reason for `not applicable` —
+  state the real cause and the manual exit that replaces automation.
 - Link to the requirement at creation time, not as a back-fill.
 - Tag the suite (smoke / regression / platform) so runs can filter; an untagged 400-case repo is
   unusable for release selection.

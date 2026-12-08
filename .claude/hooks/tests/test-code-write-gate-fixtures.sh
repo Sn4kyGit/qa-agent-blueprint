@@ -57,7 +57,13 @@ node - "$ROOT/hooks/hooks.json" "$ROOT/.claude/settings.json" <<'NODE' || fails=
 const fs = require('fs');
 for (const path of process.argv.slice(2)) {
   const entries = JSON.parse(fs.readFileSync(path, 'utf8')).hooks.PreToolUse;
-  const guard = entries.findIndex((entry) => entry.matcher.includes('Bash|Write'));
+  // The security guard is identified by its command, not by matcher: since
+  // week1's rules-loader (and its hooks.json registration) at least two
+  // PreToolUse entries carry a Bash|Write matcher, so a matcher heuristic
+  // finds the loader instead of the guard. The norm stays: the quality hook
+  // sits directly after the security guard in every hook-carrying file.
+  const guard = entries.findIndex((entry) =>
+    (entry.hooks?.[0]?.command || '').includes('pre-tool-guard.sh'));
   const quality = entries.findIndex((entry) => entry.matcher === 'Write|Edit|MultiEdit|NotebookEdit');
   if (guard < 0 || quality !== guard + 1) process.exit(1);
   const command = entries[quality].hooks[0].command;

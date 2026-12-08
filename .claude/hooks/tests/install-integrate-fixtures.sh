@@ -158,6 +158,41 @@ BLOCKS="$(grep -c "qa-agent-blueprint (managed, do not edit)" "$TARGET/CLAUDE.md
 assert_quality_hook "integrate re-run does not duplicate quality hook" "$TARGET/.claude/settings.json"
 
 echo
+echo "== install ownership state (.qa-blueprint-install.json, schema_version 2) =="
+# ECC adoption WS-C (docs/ecc-adoption-plan-2026-12-08.md): install.sh records
+# WHAT it wrote (operations[] on the H18 version stamp), so --uninstall/--move/
+# agentswitch reverse exactly that instead of pattern-matching the filesystem.
+STATE="$TARGET/.qa-blueprint-install.json"
+assert_file "integrate writes install state" "$STATE"
+if [ -f "$STATE" ]; then
+  python3 - "$STATE" <<'PY' >/dev/null 2>&1
+import json, sys
+st = json.load(open(sys.argv[1]))
+assert st.get("schema_version") == 2, "schema_version"
+assert st.get("mode") == "integrate", f"mode={st.get('mode')}"
+assert st.get("blueprint_version"), "blueprint_version"
+ops = st.get("operations")
+assert isinstance(ops, list) and ops, "operations empty"
+actions = {op.get("action") for op in ops}
+assert {"copy", "merge", "seed"} <= actions, f"actions={actions}"
+for op in ops:
+    assert isinstance(op.get("path"), str) and op.get("path"), "op without path"
+PY
+  [ $? -eq 0 ] && pass "install state records copy/merge/seed operations" \
+    || fail "install state records copy/merge/seed operations" "schema or operations[] shape unexpected"
+fi
+OUT2S="$("$INSTALL" --mode integrate --target "$TARGET" --yes 2>&1)"
+if [ -f "$STATE" ] && python3 -c "
+import json, sys
+st = json.load(open('$STATE'))
+sys.exit(0 if st.get('operations') else 1)
+" 2>/dev/null; then
+  pass "state file survives re-run as valid JSON with operations"
+else
+  fail "state file survives re-run as valid JSON with operations" "missing or unparseable after second install"
+fi
+
+echo
 echo "== uninstall removes what it added, keeps what is yours =="
 OUT3="$("$INSTALL" --mode integrate --target "$TARGET" --uninstall --yes 2>&1)"
 assert_grep    "own CLAUDE.md content survives"  "$TARGET/CLAUDE.md" "Own instructions that must survive."
@@ -171,6 +206,7 @@ assert_no_file "root notice removed"              "$TARGET/NOTICE"
 assert_no_file "detailed notices removed"         "$TARGET/.claude/skills/THIRD_PARTY_NOTICES.md"
 assert_grep    "own script survives uninstall"   "$TARGET/.claude/scripts/consumer-script.py" "consumer script"
 assert_no_file "namespaced docs removed"         "$TARGET/docs/qa-blueprint/architecture.md"
+assert_no_file "install state cleared on uninstall" "$STATE"
 assert_grep    "own skill still there"           "$TARGET/.claude/skills/my-own-skill/SKILL.md" "Mine."
 assert_grep    "host docs still there"           "$TARGET/docs/README.md" "Host docs"
 
@@ -184,6 +220,7 @@ SET="$PTARGET/.claude/settings.json"
 assert_grep    "marketplace registered"       "$SET" "extraKnownMarketplaces"
 assert_grep    "plugin enabled"               "$SET" "qa-agent-blueprint@qa-agent-blueprint-marketplace"
 assert_grep    "existing permissions kept"    "$SET" "Bash(ls:*)"
+assert_file    "plugin writes install state"  "$PTARGET/.qa-blueprint-install.json"
 assert_no_file "nothing copied in plugin mode" "$PTARGET/.claude/rules"
 assert_no_file "no skills copied either"       "$PTARGET/.claude/skills"
 for path in NOTICE .claude/skills/THIRD_PARTY_NOTICES.md .claude/schemas/execution-summary-v2.schema.json .claude/schemas/action-journal-event.schema.json .claude/scripts/action-journal.py .claude/scripts/healing-candidate.py .claude/scripts/qa-test-code-scan.mjs .claude/scripts/validate-evidence.py .claude/hooks/pre-test-code-scan.sh .claude/skills/scaffold-suite/templates/quality/tests/fixtures/test.ts docs/pipeline/action-journal.md docs/pipeline/healing.md; do

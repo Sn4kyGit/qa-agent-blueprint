@@ -86,6 +86,8 @@ Post-deployment verification isn't just about catching bugs. Track what went wel
 
 Use this as a template. Adapt it to your context. Every item should be verifiable with evidence, not just "I checked." Store the completed checklist as a versioned artifact (e.g. `RELEASE-<version>.md` or a tracked issue) so sign-off is auditable.
 
+**The decision is three-state: Go · Go with listed fixes · No-Go.** "Go with listed fixes" carries the non-blocking findings enumerated with owner and follow-up — an unlisted fix is a No-Go pretending to be a Go. A failed blocking item is always No-Go. Record which state was decided, and why, in the checklist artifact.
+
 ### Automated Checks (Must Pass)
 
 - [ ] **All CI pipelines green** — Unit tests, integration tests, E2E tests, type checking, linting
@@ -204,6 +206,13 @@ and Process".
 - [ ] No new exception types in error tracker
 - [ ] Health check endpoints return healthy
 - [ ] Key pages load correctly (spot check 2-3 pages manually)
+- [ ] HTTP/console/network vs. baseline — **critical:** key page non-200, 5xx API calls, new error types; **warning:** new console warnings, response time > 2× baseline
+- [ ] Core Web Vitals vs. baseline — **critical:** LCP > 4s; **warning:** LCP +500ms or CLS > 0.1
+- [ ] Key elements present on each spot-checked page (h1, nav, footer, primary CTA)
+
+Every tier breach is triaged in the checklist itself: a critical item that
+breaches is a rollback-criteria decision (see above), a warning is a follow-up
+in the "Go with listed fixes" list.
 
 ### Short-term (15 minutes - 2 hours)
 

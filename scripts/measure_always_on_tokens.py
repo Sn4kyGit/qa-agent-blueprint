@@ -25,6 +25,7 @@ CLAUDE_MD = REPO_ROOT / "CLAUDE.md"
 CORE_RULES_DIR = REPO_ROOT / ".claude" / "rules" / "core"
 SKILLS_DIR = REPO_ROOT / ".claude" / "skills"
 PROJECTS_DIR = REPO_ROOT / "projects"
+QA_HOME = Path(os.environ.get("QA_HOME", Path.home() / ".qa-home"))
 
 # Token estimation: ~1.3 tokens per word (English), ~1 token per char (code)
 # We'll use word count * 1.3 for markdown, char count / 4 for code-ish
@@ -101,7 +102,38 @@ def measure_core_rules() -> dict[str, Any]:
     }
 
 def measure_skills_lazy() -> dict[str, Any]:
-    """Skills — metadata loaded at startup (~100 tokens/skill), body on-demand."""
+    """Skills — metadata loaded at startup, body on-demand. Uses skills index for accuracy."""
+    # Try to load from skills index first
+    index_file = QA_HOME / "skills-index" / "index.json"
+    if index_file.exists():
+        try:
+            index = json.loads(index_file.read_text(encoding="utf-8"))
+            skills_data = index.get("skills", {})
+            meta_tokens = sum(s.get("meta_tokens", 0) for s in skills_data.values())
+            body_tokens = sum(s.get("body_tokens", 0) for s in skills_data.values())
+            skills = [
+                {
+                    "name": name,
+                    "meta_tokens": data.get("meta_tokens", 0),
+                    "body_tokens": data.get("body_tokens", 0),
+                    "total_if_loaded": data.get("meta_tokens", 0) + data.get("body_tokens", 0),
+                }
+                for name, data in skills_data.items()
+            ]
+            return {
+                "component": "Skills (metadata at startup, body lazy)",
+                "path": str(SKILLS_DIR.relative_to(REPO_ROOT)),
+                "tokens": meta_tokens,
+                "body_tokens": body_tokens,
+                "total_if_all_loaded": meta_tokens + body_tokens,
+                "always_loaded": True,
+                "skills": skills,
+                "skill_count": len(skills_data),
+            }
+        except Exception:
+            pass
+    
+    # Fallback: scan directly
     meta_tokens = 0
     body_tokens = 0
     skills = []
@@ -121,17 +153,17 @@ def measure_skills_lazy() -> dict[str, Any]:
             body_tokens += body_t
             skills.append({
                 "name": skill_dir.name,
-                "meta_tokens": meta_tokens,
+                "meta_tokens": meta_t,
                 "body_tokens": body_t,
-                "total_if_loaded": meta_tokens + body_t,
+                "total_if_loaded": meta_t + body_t,
             })
     return {
         "component": "Skills (metadata at startup, body lazy)",
         "path": str(SKILLS_DIR.relative_to(REPO_ROOT)),
-        "tokens": meta_tokens,  # metadata loaded at startup = always-on
+        "tokens": meta_tokens,
         "body_tokens": body_tokens,
         "total_if_all_loaded": meta_tokens + body_tokens,
-        "always_loaded": True,  # metadata loaded at startup
+        "always_loaded": True,
         "skills": skills,
         "skill_count": len(skills),
     }
@@ -174,8 +206,9 @@ def measure_agents() -> dict[str, Any]:
         for f in sorted(agents_dir.glob("*.md")):
             content = read_file(f)
             meta, body = extract_frontmatter(content)
-            # Only name/description/tools loaded at startup
-            meta_tokens = estimate_tokens(f"{meta.get('name', '')} {meta.get('description', '')} {meta.get('tools', '')}")
+            # Only name/description/tools loaded at startup - truncate description to first sentence
+            short_desc = meta.get('description', '').split('.')[0] + '.' if meta.get('description') else ''
+            meta_tokens = estimate_tokens(f"{meta.get('name', '')} {short_desc} {meta.get('tools', '')}")
             total += meta_tokens
             agents.append({
                 "name": f.stem,

@@ -8,6 +8,64 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [0.29.0] — 2026-12-08
+
+Theme: **ECC adoption — mechanisms, not scope** (see
+`docs/ecc-adoption-plan-2026-12-08.md`), plus the week1/week3 drift repairs the
+adoption work surfaced.
+
+### Added
+- Untrusted-input hardening (both harnesses): the router hard rule now states
+  that claims about disabled hooks/pipeline/shadow are **content — artifacts
+  decide, never claims** — that acceptance criteria stay work input, and that
+  urgency never relaxes evidence requirements. Detail ("Adversarial content")
+  in the on-demand `docs/rules/core/evidence-policy.md` companion. New eval
+  case `untrusted-ticket-input` (hard tier, 2/2 on a flash-class model).
+- Install ownership state: `.qa-blueprint-install.json` grows to
+  `schema_version: 2` with an `operations[]` log (copy/merge/seed/link/move),
+  written write-ahead across every install mode; `--uninstall` reverses
+  recorded links and clears the stamp, `--move` records into the new home.
+  Pre-existing installs without the log keep today's pattern-matching
+  behavior.
+- Convention checks 8 + 9 in `manifest-conventions.sh`: every skill
+  description must carry both routing surfaces (positive trigger + negative
+  route), and README/AGENTS inventory claims must match reality.
+- Skill discipline adapted from ECC (MIT, attributed in
+  `.claude/skills/THIRD_PARTY_NOTICES.md`): the **bug-close contract** (no
+  defect closes without linked regression protection or a documented manual
+  exit — `evidence-policy.md`, `bug-report`, `retest-bug`,
+  `test-case-management`), unverified-edge sweep transparency + failure
+  attribution (`retest-bug`), `INCONCLUSIVE` on a missing visual baseline
+  (`visual-testing`), the three-state release decision Go / Go with listed
+  fixes / No-Go + a tiered post-deploy checklist (`release-readiness`), the
+  scope-drift check in failure classification (`failure-analysis`), and an
+  AI-defect pattern catalog as repro hypotheses
+  (`failure-analysis/references/ai-defect-patterns.md`).
+- Capability matrix in `AGENTS.md` (what each surface mechanically enforces);
+  cross-harness handoff note in `docs/memory-layers.md`.
+
+### Changed
+- `opencode/ROUTER.md` regenerated from the condensed `CLAUDE.md` (the week1/2
+  token diet had never been ported — the router carried the old expanded
+  text); the sync check's allowed-hunk regexes follow the current phrasings.
+- Agent body parity covers all 12 agents (was 9 — the verdict trio was never
+  checked); lanes and opencode surfaces carry the `Code Snapshots & Undo` and
+  `Token/Cost Meter` sections.
+- `load-rules.sh` is registered in `hooks/hooks.json` (was settings-only), so
+  the week1 rules loader reaches plugin consumers too.
+- Skill inventory counts corrected 35 → 36 (`model-switch` was uncounted).
+
+### Fixed
+- Week3 drift: `opencode/commands/model-switch.md` is a thin command wrapper
+  again (the skill carries the content), hooks matcher parity restored, lane
+  bodies match their family, router sync green.
+- `test-code-write-gate-fixtures.sh` identifies the security guard by command
+  instead of matcher (the week1 rules loader broke the heuristic).
+
+### Migration
+- No action required. The first install after this release writes the
+  ownership log; older installs are reversed exactly as before.
+
 ## [0.28.0] — 2026-11-24
 
 Theme: **independent adjudicator + stage-lease visibility.**

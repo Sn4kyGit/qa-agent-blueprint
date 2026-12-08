@@ -26,6 +26,14 @@ immutable, size-bounded pipeline artifacts that hand already-resolved context to
 subagents without another PROJECT/PRODUCT merge. Durable knowledge still goes
 through promotion into level 1; capsules never become its source of truth.
 
+**Cross-harness handoff (Claude Code ↔ opencode) rides on level 1, too.** The
+repo files are harness-agnostic by construction: a session paused in one surface
+hands over through the run directory plus its `execution_summary.json` (the
+handoff artifact of record) and any promoted learnings — the other surface picks
+up from exactly those files. No separate vault or handoff runtime is needed; if
+a handoff ever seems lost, it is a promotion gap in level 1, not a missing
+tool.
+
 ## Why level 1 is the one that matters
 
 The blueprint's promise is "explain once, never again", and that is a **promotion**

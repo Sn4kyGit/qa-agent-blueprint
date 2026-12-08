@@ -1,0 +1,350 @@
+{
+  "summary": {
+    "always_on_tokens": 1184,
+    "lazy_metadata_tokens": 5442,
+    "lazy_bodies_tokens": 57438,
+    "total_if_everything_loaded": 64064,
+    "target_always_on_max": 2000,
+    "target_met": true
+  },
+  "components": [
+    {
+      "component": "CLAUDE.md (Router)",
+      "path": "CLAUDE.md",
+      "tokens": 1114,
+      "always_loaded": true,
+      "size_chars": 6241
+    },
+    {
+      "component": "Core Rules (.claude/rules/core/) \u2014 Lazy",
+      "path": ".claude/rules/core",
+      "lazy_tokens": 4920,
+      "always_loaded": false,
+      "files": [
+        {
+          "name": "evidence-policy.md",
+          "tokens": 2024,
+          "size_chars": 11161
+        },
+        {
+          "name": "product-layer.md",
+          "tokens": 780,
+          "size_chars": 3935
+        },
+        {
+          "name": "qa-principles.md",
+          "tokens": 560,
+          "size_chars": 2919
+        },
+        {
+          "name": "security.md",
+          "tokens": 887,
+          "size_chars": 4272
+        },
+        {
+          "name": "token-discipline.md",
+          "tokens": 669,
+          "size_chars": 3239
+        }
+      ],
+      "file_count": 5
+    },
+    {
+      "component": "Skills (metadata at startup, body lazy)",
+      "path": ".claude/skills",
+      "tokens": 70,
+      "body_tokens": 57438,
+      "total_if_all_loaded": 57508,
+      "always_loaded": true,
+      "skills": [
+        {
+          "name": "accessibility-testing",
+          "meta_tokens": 2,
+          "body_tokens": 3378,
+          "total_if_loaded": 3380
+        },
+        {
+          "name": "agentswitch",
+          "meta_tokens": 1,
+          "body_tokens": 608,
+          "total_if_loaded": 609
+        },
+        {
+          "name": "api-testing",
+          "meta_tokens": 2,
+          "body_tokens": 2099,
+          "total_if_loaded": 2101
+        },
+        {
+          "name": "bug-report",
+          "meta_tokens": 2,
+          "body_tokens": 283,
+          "total_if_loaded": 285
+        },
+        {
+          "name": "bug-reproduction",
+          "meta_tokens": 2,
+          "body_tokens": 3703,
+          "total_if_loaded": 3705
+        },
+        {
+          "name": "demo",
+          "meta_tokens": 1,
+          "body_tokens": 1505,
+          "total_if_loaded": 1506
+        },
+        {
+          "name": "deploy-to-stage",
+          "meta_tokens": 3,
+          "body_tokens": 724,
+          "total_if_loaded": 727
+        },
+        {
+          "name": "evidence-retention",
+          "meta_tokens": 2,
+          "body_tokens": 824,
+          "total_if_loaded": 826
+        },
+        {
+          "name": "exploratory-testing",
+          "meta_tokens": 2,
+          "body_tokens": 1831,
+          "total_if_loaded": 1833
+        },
+        {
+          "name": "failure-analysis",
+          "meta_tokens": 2,
+          "body_tokens": 1255,
+          "total_if_loaded": 1257
+        },
+        {
+          "name": "model-setup",
+          "meta_tokens": 2,
+          "body_tokens": 780,
+          "total_if_loaded": 782
+        },
+        {
+          "name": "onboard-product",
+          "meta_tokens": 2,
+          "body_tokens": 1210,
+          "total_if_loaded": 1212
+        },
+        {
+          "name": "onboard-project",
+          "meta_tokens": 2,
+          "body_tokens": 2454,
+          "total_if_loaded": 2456
+        },
+        {
+          "name": "perf-analysis",
+          "meta_tokens": 2,
+          "body_tokens": 547,
+          "total_if_loaded": 549
+        },
+        {
+          "name": "qa-help",
+          "meta_tokens": 2,
+          "body_tokens": 813,
+          "total_if_loaded": 815
+        },
+        {
+          "name": "qa-metrics",
+          "meta_tokens": 2,
+          "body_tokens": 2056,
+          "total_if_loaded": 2058
+        },
+        {
+          "name": "qa-report",
+          "meta_tokens": 2,
+          "body_tokens": 744,
+          "total_if_loaded": 746
+        },
+        {
+          "name": "re-board",
+          "meta_tokens": 2,
+          "body_tokens": 1283,
+          "total_if_loaded": 1285
+        },
+        {
+          "name": "recon",
+          "meta_tokens": 1,
+          "body_tokens": 786,
+          "total_if_loaded": 787
+        },
+        {
+          "name": "release-readiness",
+          "meta_tokens": 2,
+          "body_tokens": 2897,
+          "total_if_loaded": 2899
+        },
+        {
+          "name": "report-to-jira",
+          "meta_tokens": 3,
+          "body_tokens": 1787,
+          "total_if_loaded": 1790
+        },
+        {
+          "name": "retest-bug",
+          "meta_tokens": 2,
+          "body_tokens": 1249,
+          "total_if_loaded": 1251
+        },
+        {
+          "name": "retro-learn",
+          "meta_tokens": 2,
+          "body_tokens": 1222,
+          "total_if_loaded": 1224
+        },
+        {
+          "name": "risk-based-testing",
+          "meta_tokens": 3,
+          "body_tokens": 1931,
+          "total_if_loaded": 1934
+        },
+        {
+          "name": "rollup",
+          "meta_tokens": 1,
+          "body_tokens": 703,
+          "total_if_loaded": 704
+        },
+        {
+          "name": "scaffold-suite",
+          "meta_tokens": 2,
+          "body_tokens": 1567,
+          "total_if_loaded": 1569
+        },
+        {
+          "name": "security-testing",
+          "meta_tokens": 2,
+          "body_tokens": 3450,
+          "total_if_loaded": 3452
+        },
+        {
+          "name": "skill-review",
+          "meta_tokens": 2,
+          "body_tokens": 1718,
+          "total_if_loaded": 1720
+        },
+        {
+          "name": "test-automation",
+          "meta_tokens": 2,
+          "body_tokens": 1427,
+          "total_if_loaded": 1429
+        },
+        {
+          "name": "test-case-management",
+          "meta_tokens": 3,
+          "body_tokens": 3049,
+          "total_if_loaded": 3052
+        },
+        {
+          "name": "test-reliability",
+          "meta_tokens": 2,
+          "body_tokens": 3265,
+          "total_if_loaded": 3267
+        },
+        {
+          "name": "test-ticket",
+          "meta_tokens": 2,
+          "body_tokens": 1749,
+          "total_if_loaded": 1751
+        },
+        {
+          "name": "visual-testing",
+          "meta_tokens": 2,
+          "body_tokens": 2952,
+          "total_if_loaded": 2954
+        },
+        {
+          "name": "webdriverio-testing",
+          "meta_tokens": 2,
+          "body_tokens": 1114,
+          "total_if_loaded": 1116
+        },
+        {
+          "name": "whats-new",
+          "meta_tokens": 2,
+          "body_tokens": 475,
+          "total_if_loaded": 477
+        }
+      ],
+      "skill_count": 35
+    },
+    {
+      "component": "Project Files (Lazy: on access)",
+      "path": "projects",
+      "tokens": 0,
+      "always_loaded": false,
+      "projects": [],
+      "project_count": 0
+    },
+    {
+      "component": "Agents (Lazy: metadata only)",
+      "path": ".claude/agents",
+      "tokens": 522,
+      "always_loaded": false,
+      "agents": [
+        {
+          "name": "bug-reporter",
+          "meta_tokens": 33,
+          "body_tokens": 869
+        },
+        {
+          "name": "failure-analyst",
+          "meta_tokens": 76,
+          "body_tokens": 880
+        },
+        {
+          "name": "qa-manager",
+          "meta_tokens": 83,
+          "body_tokens": 4007
+        },
+        {
+          "name": "test-automator-cheap",
+          "meta_tokens": 44,
+          "body_tokens": 1206
+        },
+        {
+          "name": "test-automator-deep",
+          "meta_tokens": 44,
+          "body_tokens": 1206
+        },
+        {
+          "name": "test-automator",
+          "meta_tokens": 42,
+          "body_tokens": 1206
+        },
+        {
+          "name": "test-executor-cheap",
+          "meta_tokens": 39,
+          "body_tokens": 1264
+        },
+        {
+          "name": "test-executor-deep",
+          "meta_tokens": 36,
+          "body_tokens": 1264
+        },
+        {
+          "name": "test-executor",
+          "meta_tokens": 29,
+          "body_tokens": 1424
+        },
+        {
+          "name": "verdict-defender",
+          "meta_tokens": 36,
+          "body_tokens": 600
+        },
+        {
+          "name": "verdict-judge",
+          "meta_tokens": 24,
+          "body_tokens": 595
+        },
+        {
+          "name": "verdict-prosecutor",
+          "meta_tokens": 36,
+          "body_tokens": 613
+        }
+      ]
+    }
+  ]
+}
