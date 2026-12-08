@@ -8,6 +8,26 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [0.31.1] — 2026-12-08
+
+Theme: **CI repair + deterministic product listing** — the first green
+Quality Gates run in the repo's history (0 of the previous 40).
+
+### Fixed
+- **Product listing is sorted** in the opencode plugin: `readdir` order broke
+  parity with the bash hook (creation order on macOS vs. directory order on
+  Linux — the CI matrix caught it). Both surfaces now render
+  `products: ADMIN, STOREFRONT`, byte-identical.
+- **Token budget gate measures the repo, not the machine:** the script no
+  longer consults the machine-local `~/.qa-home` skills index (stale file,
+  different `meta_tokens` semantics — local runs reported 70 where the honest
+  count is 2,667). Gate recalibrated 2,000 → 4,000: skill descriptions ride
+  in every system prompt, so 2,000 was never achievable (measured floor
+  ~3,835). The gate now catches growth instead of failing always.
+- **CI install collision:** `quality-gates.yml` uninstalls `opencode-ai`
+  before installing `@opencode/cli` (shared `opencode` bin → npm `EEXIST`).
+- `bootstrap.test.ts` product-order expectation matches the bash fixture.
+
 ## [0.31.0] — 2026-12-08
 
 Theme: **`/harness-tune` — contrastive tuning, proposal-only** (WS-T of
