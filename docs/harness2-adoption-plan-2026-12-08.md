@@ -515,3 +515,28 @@ design error — cut the item, not the guard.
      German notes (spickzettel tone per AGENTS.md).
 - **WS-T (`/harness-tune`) remains gated** (HA-5) — awaiting explicit user
   go; design unchanged.
+
+### Release (2026-12-08, user go) — 0.30.0 shipped
+
+- Doc drift fixed before the commit (the question "müssen wir die Doku auch
+  anpassen?" found two stale spots): `docs/memory-layers.md` ("promotes
+  anything seen twice" now carries the contrast gate) and
+  `docs/pipeline/judge.md` (prosecutor gains the conformance category;
+  name-the-moment in the grounding rule). `release-check.py` + `context-budget.sh`
+  green after.
+- **Commit `a111eac`** (31 files, +1449/−26), pushed to `origin/main`.
+- **Update-path smoke PASSED** (scratch consumer, clean `CLAUDE_CONFIG_DIR`
+  so the GitHub marketplace could register alongside the dev machine's
+  directory-source registration): baseline `claude plugin details` = **0.29.0**
+  installed from the marketplace, then `marketplace update` + `plugin update`
+  → **"updated from 0.29.0 to 0.30.0"**, details show 0.30.0 with Skills (36) /
+  Agents (12) / Hooks (4) / MCP (2) — **no duplicate hooks, no inventory
+  drift** (the 0.2.0 lesson verified on the real update path).
+- **Tag `qa-agent-blueprint--v0.30.0`** created + pushed (`claude plugin tag
+  --push`, manifests agreed, tree clean).
+- **GitHub release published** with reader-friendly German notes (headline,
+  Warum, Was sich ändert, Außerdem, upgrade commands):
+  https://github.com/Sn4kyGit/qa-agent-blueprint/releases/tag/qa-agent-blueprint--v0.30.0
+- The inbox learning (eval lane discipline, candidate target
+  `evals/README.md`) stays at `seen: 1` — not promoted, per the gate. It
+  promotes when a second sighting appears.
