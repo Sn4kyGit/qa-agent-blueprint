@@ -14,7 +14,7 @@ task. Humans start at `README.md`.
 QA Manager + Tester layered on Claude Code / opencode (JIRA ticket in → tested ticket
 out, mandatory evidence, an adversarial verdict court, learning loop). It is the
 verification harness on top of an inner execution harness, not the execution harness
-itself. Ships 36 skills, 12 subagents, 4 hooks, and 2 MCP servers (`playwright`,
+itself. Ships 37 skills, 12 subagents, 4 hooks, and 2 MCP servers (`playwright`,
 `atlassian`). Installs into any project as a Claude Code plugin — nothing is
 copied into the consumer repo; only the user's own data (`projects/`,
 `memory/`, `evidence/`) lives there.
@@ -88,7 +88,7 @@ node ≥ 18, `opencode` CLI (`npm install -g opencode-ai` — you may install it
 with the user's OK), python3. Verify afterwards from the consumer:
 
 ```bash
-opencode run "list your skills"   # should show the 36 blueprint skills
+opencode run "list your skills"   # should show the 37 blueprint skills
 ```
 
 Full walkthrough incl. human steps (provider connect via `/connect`, JIRA auth,
@@ -214,7 +214,7 @@ referenced read-only from each product's `PRODUCT.md` (`App repo` field) during
 claude plugin details qa-agent-blueprint
 ```
 
-Expected inventory: `Skills (36)`, `Agents (12)`, `Hooks (4)`
+Expected inventory: `Skills (37)`, `Agents (12)`, `Hooks (4)`
 (SessionStart/Stop/PreToolUse/PostToolUse), `MCP servers (2)`.
 
 ### Skill usage and profiles — `/skill-review`

@@ -204,6 +204,21 @@ is per token through the localhost `openrouter-shim.py`, which answers Claude's
 model/token metadata endpoints locally and forwards the Anthropic-compatible
 request without logging bodies or query strings.
 
+## Lane and runs discipline
+
+The answer/judge model is part of a result: before comparing eval outcomes
+across sessions, **pin the lane** (`OR_MODEL=<id>`) and say which lane produced
+what. A `runs: 1` result on a smoke lane is weak evidence either way — treat a
+hard-tier conclusion as provisional until it holds at ≥ 2 runs on a pinned lane
+(or the qualified lane, `docs/model-lane-qualification.md`). When a case fails
+after a text change, check the trace for whether the governing skill section
+was read before blaming the wording: wording changes cannot fix what failing
+runs never read (observed on `retest-attribution`, 2026-12-08: read → 2/2
+pass, no-read → 2/3 fail — and the cross-lane comparison itself was the trap).
+Provenance: captured and promoted 2026-12-08 from the harness2-adoption P3
+episode (`evals/results/20261208-192836` … `20261208-210516`) on explicit
+human instruction — see `docs/harness2-adoption-plan-2026-12-08.md` run log.
+
 ## Model floors (known issues)
 
 Norms a model cannot reliably hold after norm-side hardening — documented,

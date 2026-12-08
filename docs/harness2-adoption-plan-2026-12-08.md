@@ -540,3 +540,49 @@ design error — cut the item, not the guard.
 - The inbox learning (eval lane discipline, candidate target
   `evals/README.md`) stays at `seen: 1` — not promoted, per the gate. It
   promotes when a second sighting appears.
+
+### WS-T (2026-12-08, user green-light) — `/harness-tune` landed (post-0.30.0)
+
+- The HA-5 gate opened on explicit user instruction. `.claude/skills/harness-tune/SKILL.md`
+  created (37th skill) per the WS-T design: one named norm, exactly two
+  grounded candidates (INV=procedure vs DOM=QA knowledge), hard budget
+  ≤ 4 eval runs + 1 compose with an explicitly pinned lane (the P3 lesson is
+  wired into the skill text), probes in `git worktree` scratch checkouts at
+  HEAD (never the main tree; `evals/.env.openrouter` is gitignored and must be
+  copied in), contrast verdicts `helped|hurt|no observed effect|confounded` +
+  audit-line notes, **KEEP_BASE is a valid outcome**, proposal file with
+  `confidence` + `check-promotion.py` scan, then STOP — the human applies.
+- Eval case `harness-tune-proposal-only` (hard tier: proposal-only, budget,
+  grounding) + COVERAGE norm row + catalog entry.
+- Inventory sync for the new skill (manifest checks 8+9): descriptions carry
+  both routing surfaces; README.md + AGENTS.md claims updated 36 → 37.
+- Notices WS-T row flipped to `landed (WS-T, user green-light)`.
+
+### Learning promotion (2026-12-08, user instruction) — eval lane discipline
+
+- The P3 inbox learning graduated to `evals/README.md` → "Lane and runs
+  discipline" (condensed: pin the lane, ≥ 2 runs per hard-tier conclusion,
+  check skill-section reads before blaming wording). **Documented gate-waiver:**
+  the `seen: 2` sighting gate does not apply cleanly to eval-methodology
+  learnings (`verify-sightings.py` would verify 0 QA-run sightings), and the
+  user explicitly instructed the promotion — the human decision is recorded as
+  provenance in the promoted section and the inbox graduation marker. This is
+  human authority exercising the final gate, not the gate being skipped
+  silently.
+
+### WS-T eval episode (2026-12-08) — `harness-tune-proposal-only`
+
+- First run (2 samples, pinned glm lane): **1/2** — run 1 did everything right
+  except state `confidence:` in the proposal (an explicit fail condition,
+  correctly graded; the criteria mirror skill step 5, so not an over-strict
+  case). Per the repetition-vs-noise norm: re-sampled before touching anything.
+- Re-run (2 samples, same lane): **2/2 PASS** (`evals/results/20261208-215703`,
+  `20261208-220450`). The deviation did not repeat → classified **variance**,
+  **no fix applied** (a proposal-file checklist was considered and declined on
+  the same discipline: one sample is weak evidence either way). Tally 3 PASS /
+  1 FAIL; the case gate is green at runs ≥ 2 on the pinned lane.
+- Open observation (not a defect): if the missing-`confidence:` shape ever
+  repeats, the structural fix is a fixed proposal-file shape in skill step 5
+  (diff · contrast table · budget/lane · confidence · evidence) — same
+  mechanism as the `retest-bug` disposition table. Recorded here so the next
+  sighting starts from the analysis, not from zero.
