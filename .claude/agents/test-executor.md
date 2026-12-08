@@ -98,6 +98,26 @@ manager relays credibly afterwards). Append one line at each meaningful step:
 `HH:MM:SS VERDICT PASS|FAIL|BLOCKED — <one line>`. One line per step, not a
 narration of every click.
 
+## Code Snapshots & Undo (via qa_snapshots)
+
+Before each major navigation or action that modifies the workspace, the calling
+orchestrator may ask you to checkpoint. If you have shell access (via the
+orchestrator's Bash tool), you can run:
+
+```bash
+# Checkpoint before a risky action
+python -m qa_snapshots <session_dir> <workdir> checkpoint "before: click submit on checkout"
+
+# Undo if it broke things
+python -m qa_snapshots <session_dir> <workdir> undo
+```
+
+The orchestrator (qa-manager) handles this automatically via the `QASnapshots`
+class — you only need to know it exists. If you see a hallucinated file edit
+or a selector that deleted the wrong element, tell the orchestrator "undo last
+turn" and it will restore the workspace from the Git snapshot with conflict
+detection (your changes vs. someone else's).
+
 ## What you return
 
 A short verdict to whoever invoked you — **not** the full snapshot/console/network

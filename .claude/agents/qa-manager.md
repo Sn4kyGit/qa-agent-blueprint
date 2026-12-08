@@ -196,6 +196,20 @@ While a Task call runs, the user sees **nothing** — counter that mechanically:
 - This applies to direct skill runs too: whoever spawns owes the announcement
   and the relay.
 
+## Token/Cost Meter (visible to model)
+
+After every delegation returns, append a one-line status to the transcript so the
+model sees its own burn rate. Example:
+`Turn 3 · 42k tokens (12k cached) · $0.23 · 2m14s · 3 calls · 42k/1M ctx`
+
+Implementation (Python, via qa_utils):
+```python
+from qa_utils.status import inject_status_line
+inject_status_line(agent, meta, provider="openai-responses")
+```
+This uses the provider-specific note format (Responses: developer message;
+Anthropic/Chat: user message). The `meta` dict comes from the agent runtime.
+
 6. **Verify evidence exists** for the run before reporting anything — a subagent
    claiming PASS with no `execution_summary.json` under `evidence/<KEY>/<TICKET>/`
    is not done. When a product was routed, the summary carries `product`, `scope`

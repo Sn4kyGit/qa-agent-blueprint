@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Agent Blueprint — Fact Sheet (Enterprise)</title>
+<style>
+  :root{--ink:#16202e;--mut:#4b5a6e;--line:#d8e0ea;--cyan:#0b72b7;--amber:#b26a00;
+    --green:#0a7a43;--bg:#f7f9fc;--panel:#ffffff;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:40px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:48px 56px}
+  header{border-bottom:3px solid var(--cyan);padding-bottom:18px;margin-bottom:26px}
+  .kicker{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+  h1{font-size:32px;line-height:1.15;margin-top:8px;letter-spacing:-.01em}
+  .lead{color:var(--mut);font-size:16.5px;margin-top:8px}
+  h2{font-size:20px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+  h2 .no{color:var(--cyan);font-family:var(--mono);font-size:15px;margin-right:8px}
+  h3{font-size:15px;margin:16px 0 6px}
+  p{margin:6px 0;color:var(--mut)}
+  p strong,li strong,td strong{color:var(--ink)}
+  ul,ol{margin:6px 0 6px 20px;color:var(--mut)}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th{font:700 11.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);
+    text-align:left;padding:7px 9px;border-bottom:2px solid var(--line)}
+  td{padding:7px 9px;border-bottom:1px solid var(--line);color:var(--mut);vertical-align:top}
+  tbody tr:nth-child(even) td{background:rgba(127,145,170,.05)}
+  .mono,td.mono{font-family:var(--mono);font-size:13px;color:var(--ink)}
+  .cmd{font:600 13px/1.6 var(--mono);color:var(--green)}
+  .box{border-left:3px solid var(--amber);background:#fdf6ec;border-radius:0 8px 8px 0;
+    padding:10px 14px;margin:12px 0;color:var(--mut);font-size:14px}
+  .box strong{color:var(--amber)}
+  .box.blue{border-left-color:var(--cyan);background:#eef6fc}
+  .box.blue strong{color:var(--cyan)}
+  .box.green{border-left-color:var(--green);background:#eef8f1}
+  .box.green strong{color:var(--green)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+  .chip{font:600 12px/1 var(--mono);padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+    background:var(--bg);color:var(--mut)}
+  .chip.ok{color:var(--green);border-color:#bfe3cd;background:#eef8f1}
+  .stack{font:600 12.5px/1.5 var(--mono);color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;
+    white-space:pre;overflow-x:auto}
+  .stack .dim{color:var(--mut)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+  .cols h3{margin-top:0}
+  .num{counter-reset:r;list-style:none;margin-left:0}
+  .num li{position:relative;padding-left:26px;margin:7px 0}
+  .num li::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:1px;
+    font:800 11px/18px var(--mono);color:#fff;background:var(--cyan);
+    width:18px;height:18px;text-align:center;border-radius:50%}
+  .num.risk li::before{background:var(--amber)}
+  .check{list-style:none;margin-left:0}
+  .check li{position:relative;padding-left:24px;margin:6px 0}
+  .check li::before{content:"";position:absolute;left:0;top:4px;width:13px;height:13px;
+    border:1.5px solid var(--mut);border-radius:3px}
+  footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px}
+  footer .mono{font-size:12px}
+  /* ---------- Print: A4 report layout — hairlines, page-break discipline ---------- */
+  .print-foot{display:none}
+  @media print{
+    @page{size:A4;margin:16mm 15mm 18mm}
+    body{background:#fff;padding:0;font-size:10pt;line-height:1.5}
+    .page{max-width:none;border:none;border-radius:0;padding:0;background:#fff!important;box-shadow:none!important}
+    .theme-btn{display:none!important}
+
+    /* typography */
+    h1{font-size:22pt;line-height:1.12;letter-spacing:-.015em}
+    .lead{font-size:11pt;line-height:1.45}
+    h2{font-size:13.5pt;margin:16pt 0 5pt;padding-top:9pt;break-after:avoid;break-inside:avoid}
+    h2 .no{font-size:11pt}
+    h3{font-size:10.5pt;margin:9pt 0 3pt;break-after:avoid}
+    p,li{font-size:9pt;line-height:1.5;orphans:3;widows:3}
+    p{margin:4pt 0}
+    li{margin:2.5pt 0}
+    .kicker{font-size:9pt;letter-spacing:.18em}
+    header{padding-bottom:12pt;margin-bottom:14pt}
+
+    /* tables: repeat header row across pages, never split a row */
+    table{font-size:8.5pt;margin:8pt 0;break-inside:auto}
+    thead{display:table-header-group}
+    tfoot{display:table-footer-group}
+    tr{break-inside:avoid;break-after:auto}
+    th{font-size:8pt;padding:5pt 6pt}
+    td{font-size:8.5pt;padding:5pt 6pt}
+    .mono,td.mono{font-size:8pt}
+    tbody tr:nth-child(even) td{background:#f4f7fb!important}
+
+    /* blocks never split */
+    .box,.stack,.matrix,.legend,.chips,footer{break-inside:avoid}
+    .box{font-size:9pt;padding:8pt 10pt;margin:8pt 0}
+    .stack{font-size:8.5pt;padding:10pt 12pt}
+    .matrix{font-size:8.5pt;gap:4px}
+    .matrix .cell{min-height:30pt;padding:4px}
+    .legend{font-size:8pt;margin:2pt 0 8pt}
+    .cmd{font-size:8pt}
+    footer{margin-top:16pt;padding-top:9pt;font-size:8pt}
+
+    /* running footer on every page, placed in the bottom page margin (fixed = page box) */
+    .print-foot{display:block;position:fixed;bottom:5mm;left:0;right:0;
+      font:7pt/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      letter-spacing:.03em;color:#93a1b5;text-align:center;white-space:nowrap}
+
+    /* dark theme prints on its own background (explicit: browsers drop backgrounds otherwise) */
+    [data-theme="dark"]{color-scheme:dark}
+    [data-theme="dark"] html,[data-theme="dark"] body{background:#121212!important}
+    [data-theme="dark"] .page{background:#121212!important}
+    [data-theme="dark"] tbody tr:nth-child(even) td{background:rgba(127,145,170,.07)!important}
+    [data-theme="dark"] .print-foot{color:#5c6c84}
+    [data-theme="dark"] .box{background:rgba(255,180,84,.09)!important}
+    [data-theme="dark"] .box.blue{background:rgba(76,195,255,.09)!important}
+    [data-theme="dark"] .box.green{background:rgba(61,220,132,.09)!important}
+    [data-theme="dark"] .chip{background:#0e1828!important}
+    [data-theme="dark"] .chip.ok{background:rgba(61,220,132,.10)!important}
+    [data-theme="dark"] .stack{background:#0e1828!important}
+
+    a{color:inherit;text-decoration:none}
+  }
+
+  /* ---------- Risk matrix ---------- */
+  .matrix{display:grid;grid-template-columns:auto repeat(4,1fr);gap:5px;margin:12px 0 4px;font-size:11.5px}
+  .matrix .ax{font:700 9.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--cyan);
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:3px}
+  .matrix .ax.side{justify-content:flex-end;padding-right:8px}
+  .matrix .cell{border:1px solid var(--line);border-radius:7px;padding:6px;min-height:46px;
+    background:var(--bg);display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+  .matrix .cell .id{font:800 10px/1 var(--mono);padding:4px 5px;border-radius:4px;color:#08101c}
+  .matrix .l1{background:#eef8f1;border-color:#bfe3cd}
+  .matrix .l2{background:#fdf6ec;border-color:#e8d3ac}
+  .matrix .l3{background:#fdece3;border-color:#f0c3a8}
+  .matrix .l4{background:#fbe4e4;border-color:#eeb4b4}
+  .matrix .l1 .id{background:#3ddc84}
+  .matrix .l2 .id{background:#ffb454}
+  .matrix .l3 .id{background:#ff8a5c}
+  .matrix .l4 .id{background:#ff5d5d}
+  .legend{font:500 11px/1.4 var(--mono);color:var(--mut);margin:2px 0 10px}
+
+  /* ---------- Dark theme (default) — palette of docs/praesi.html ---------- */
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#e8eef7;--mut:#9fb0c6;--line:#24344d;--cyan:#4cc3ff;--amber:#ffb454;
+    --green:#3ddc84;--red:#ff5d5d;--bg:#0c1424;--panel:#111c2e;
+  }
+  [data-theme="dark"] body{
+    background:
+      linear-gradient(rgba(76,195,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(76,195,255,.035) 1px,transparent 1px),
+      radial-gradient(1200px 600px at 70% -10%,#16233c 0%,var(--bg) 60%);
+    background-size:48px 48px,48px 48px,auto;
+  }
+  [data-theme="dark"] .page{background:var(--panel);border-color:var(--line);
+    box-shadow:0 24px 70px rgba(0,0,0,.45)}
+  [data-theme="dark"] .box{background:rgba(255,180,84,.09)}
+  [data-theme="dark"] .box.blue{background:rgba(76,195,255,.09)}
+  [data-theme="dark"] .box.green{background:rgba(61,220,132,.09)}
+  [data-theme="dark"] .chip{background:#0e1828;border-color:var(--line)}
+  [data-theme="dark"] .chip.ok{background:rgba(61,220,132,.10);border-color:#2a5a3d}
+  [data-theme="dark"] .stack{background:#0e1828;border-color:var(--line)}
+  [data-theme="dark"] .num li::before{color:#08101c}
+  [data-theme="dark"] .matrix .l1{background:rgba(61,220,132,.10);border-color:#2a5a3d}
+  [data-theme="dark"] .matrix .l2{background:rgba(255,180,84,.10);border-color:#6b4a24}
+  [data-theme="dark"] .matrix .l3{background:rgba(255,138,92,.12);border-color:#7a4326}
+  [data-theme="dark"] .matrix .l4{background:rgba(255,93,93,.12);border-color:#7a3030}
+  [data-theme="dark"] .matrix .cell .id{color:#08101c}
+  [data-theme="dark"] td strong,[data-theme="dark"] li strong{color:#fff}
+  .theme-btn{position:fixed;top:16px;right:16px;z-index:50;display:inline-flex;gap:8px;
+    align-items:center;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+    padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
+    color:var(--mut);cursor:pointer}
+  .theme-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+  .theme-btn span{font-size:14px;line-height:1}
+</style>
+<script>
+/* Theme: dark by default (deck palette), ?theme=light|dark overrides, choice persists. */
+(function () {
+  var p = new URLSearchParams(location.search).get('theme');
+  var saved = null;
+  try { saved = localStorage.getItem('qa-fs-theme'); } catch (e) {}
+  var dark = p ? p === 'dark' : (saved ? saved === 'dark' : true);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn" type="button" title="Hell/Dunkel umschalten"><span>◐</span> Theme</button>
+<div class="page">
+
+<header>
+  <div class="kicker">Fact Sheet · Enterprise-Evaluierung · November 2026</div>
+  <h1>QA Agent Blueprint</h1>
+  <p class="lead">JIRA-Ticket rein, getestetes Ticket raus — mit Evidence-Pflicht, adversarialem Verdict Court und Learning Loop. Ein <strong>äußeres QA-Harness</strong> über Claude Code oder opencode. Kein SaaS, kein Server, keine Telemetrie.</p>
+  <div class="chips">
+    <span class="chip">Version 0.28.0 · Alpha</span>
+    <span class="chip">Apache-2.0</span>
+    <span class="chip">35 Skills</span>
+    <span class="chip">12 Subagenten</span>
+    <span class="chip">2 MCP-Server</span>
+    <span class="chip ok">0 Telemetrie</span>
+  </div>
+</header>
+
+<h2><span class="no">01</span>Was es ist — und was nicht</h2>
+<p>Ein Agent besteht aus Modell + <strong>Harness</strong>: Loop, Tools, Kontext, Memory, Guardrails. Claude Code und opencode sind <strong>innere Harnesses</strong> — sie führen das Modell aus. Der Blueprint ist das <strong>äußere QA-Harness</strong> darüber: Er führt keinen Modell-Loop aus, er macht die Ausführung überprüfbar. Das ist der QA-Job.</p>
+<pre class="stack">┌──────────────────────────────────────────────────┐
+│ QA AGENT BLUEPRINT — äußere Schicht              │
+│  guides   Router · Rules · Skills                │
+│  sensors  Evidence · Validator · Court · Evals   │
+│  state    projects/ · memory/ · evidence/        │
+├──────────────────────────────────────────────────┤
+│ Claude Code / opencode — innere Schicht          │
+│  Loop · Tools · Kontext · Sandbox                │
+├──────────────────────────────────────────────────┤
+│ Modell (Claude, Qwen, lokal …) — Inferenz        │
+└──────────────────────────────────────────────────┘
+        Agent = Modell + inneres + äußeres Harness</pre>
+<p>Der Name ist doppeldeutig, und beides stimmt: ein <strong>Test-Harness</strong> im klassischen QA-Sinn (Ausführungs-Engine + Skript-Repository) und ein <strong>Agent-Harness</strong> im Sinne von „ausführbar, inspizierbar, zustandsbehaftet".</p>
+<div class="box"><strong>Abgrenzung:</strong> Kein Modell, kein Test-Tool, kein Sandbox- oder DLP-Produkt. Es orchestriert vorhandene Werkzeuge (Playwright, CLI-Suites, JIRA) unter QA-Disziplin — und zwar auf Stage, nie in Produktion.</div>
+
+<h2><span class="no">02</span>Was es tut — ein Durchlauf</h2>
+<ol class="num">
+  <li><strong>Ticket lesen</strong> (JIRA, read-only) und per Komponente/Label zum Projekt bzw. Produkt routen.</li>
+  <li><strong>Projektwissen laden</strong>: Stage-URL, Test-User als <em>Referenz</em>, Deploy-Kommando, Report-Format, Gotchas.</li>
+  <li><strong>Preflight</strong>: Stage erreichbar? Build-Version? Suite vorhanden?</li>
+  <li><strong>Testen</strong> — explorativ (Playwright MCP, live) und/oder automatisiert (Playwright/WDIO-CLI), je nach Execution Mode.</li>
+  <li><strong>Evidenz erzeugen</strong>: Screenshot bei Failure + ein PASS-Shot, Logs, Trace bei Flaky, <span class="mono">run.json</span> / <span class="mono">execution_summary.json</span> mit SHA-256 je Artefakt.</li>
+  <li><strong>Verdikt härten</strong>: Prosecutor greift an, Defender verteidigt, ein unabhängiger Judge entscheidet anhand zitierter Evidenz.</li>
+  <li><strong>Zurückmelden</strong>: Kommentar + Transition im Projektformat — im Shadow Mode nur als Vorschlagsdatei.</li>
+  <li><strong>Lernen</strong>: jedes Run deklariert Learnings; wiederkehrende wandern in Regeln, Skills, Projektdateien.</li>
+</ol>
+
+<h3>Umfang der Version 0.28.0</h3>
+<table>
+  <thead><tr><th>Baustein</th><th>Anzahl</th><th>Zweck</th></tr></thead><tbody>
+  <tr><td class="mono">Skills</td><td>35</td><td>Testarten, Bug-Report, Deploy, Retro, Onboarding, Reporting, Retention …</td></tr>
+  <tr><td class="mono">Subagenten</td><td>12</td><td>qa-manager, test-executor, test-automator, failure-analyst, bug-reporter, verdict-prosecutor/-defender/-judge …</td></tr>
+  <tr><td class="mono">Hooks (Events)</td><td>4</td><td>SessionStart, PreToolUse, PostToolUse, Stop — die mechanische Schicht</td></tr>
+  <tr><td class="mono">MCP-Server</td><td>2</td><td><span class="mono">playwright</span> (lokal, via npx) und <span class="mono">atlassian</span> (Cloud-Remote oder DC self-hosted)</td></tr>
+  <tr><td class="mono">Fixture-Skripte</td><td>30</td><td>beweisen, dass Guard, Evidence-Gate, Rollup und Installer wirklich blocken</td></tr>
+  <tr><td class="mono">Immer geladener Kontext</td><td>~7k Tokens</td><td>bewusst klein; Details laden on demand</td></tr>
+</tbody></table>
+
+<h2><span class="no">03</span>Wie es Qualität erzwingt — nicht nur beschreibt</h2>
+<table>
+  <thead><tr><th>Regel</th><th>Mechanik</th></tr></thead><tbody>
+  <tr><td><strong>Kein Verdikt ohne Evidenz</strong></td><td>Stop-Hook blockiert das Session-Ende ohne gültige <span class="mono">execution_summary.json</span></td></tr>
+  <tr><td><strong>Evidenz-Integrität</strong></td><td>Validator prüft Schema, Pfade, Coverage, Artefakt-Hashes vor Stop und vor JIRA-Report</td></tr>
+  <tr><td><strong>Jedes Run deklariert Learnings</strong></td><td>Stop-Hook prüft die Deklaration — kein stilles Vergessen</td></tr>
+  <tr><td><strong>Keine Secrets im Kontext</strong></td><td>PreToolUse-Guard blockt <span class="mono">.env*</span> (Default), plus Permission-Denylist auf Secret-Dateien <em>und</em> Evidenz-Bilder</td></tr>
+  <tr><td><strong>Shadow Mode</strong></td><td>Guard blockt JIRA-Writes, bis ein Mensch sie freischaltet</td></tr>
+  <tr><td><strong>Keine destruktiven Kommandos</strong></td><td>blockt <span class="mono">rm -rf</span>, Force-Push, Reset auf geteilten Branches</td></tr>
+  <tr><td><strong>Keine Selbst-Eskalation</strong></td><td>Agent darf Guard-Config, Regeln, Skills und Agents nicht schreiben</td></tr>
+  <tr><td><strong>JIRA-Writes nachvollziehbar</strong></td><td>PostToolUse-Audit loggt jede Atlassian-Schreiboperation nach <span class="mono">evidence/.audit/jira-writes.log</span></td></tr>
+</tbody></table>
+<div class="box"><strong>Wichtig für die Bewertung:</strong> Das sind Leitplanken (Defense-in-Depth), <strong>keine Sandbox</strong>. Genau so steht es im Repo — siehe §07.</div>
+
+<h2><span class="no">04</span>Integration: Modi, Footprint, Voraussetzungen</h2>
+<table>
+  <thead><tr><th>Modus</th><th>Was landet im Repo</th><th>Wartung</th><th>Geeignet für</th></tr></thead><tbody>
+  <tr><td><strong>Plugin</strong></td><td>nichts — nur ein Eintrag in <span class="mono">.claude/settings.json</span></td><td>über den Plugin-Marketplace</td><td>Ausprobieren, viele Repos</td></tr>
+  <tr><td><strong>Integrate</strong></td><td><span class="mono">.claude/</span> als reviewbare Kopien</td><td>eigenes Git, Team editierbar</td><td>ein Repo, langfristig, Code-Review-Pflicht</td></tr>
+  <tr><td><strong>opencode</strong></td><td>Symlinks + gemergte <span class="mono">opencode.json</span></td><td><span class="mono">git pull</span></td><td>eigene bzw. lokale Modelle</td></tr>
+  <tr><td><strong>Shared</strong></td><td>beide Oberflächen, ein QA Home</td><td>manuell, sequenziell</td><td>Claude Code und opencode abwechselnd</td></tr>
+</tbody></table>
+<p><strong>Voraussetzungen:</strong> Claude Code oder opencode · Node ≥ 18 (≥ 20.12 für die Secret-Injection) · Python 3 · Git · Playwright-Browser. <span class="mono">uv</span> nur bei JIRA Data Center. Der Installer ist idempotent, <span class="mono">--dry-run</span>-fähig und rückbaubar (<span class="mono">--uninstall</span> bzw. <span class="mono">claude plugin uninstall</span>).</p>
+<p><strong>Datenhaltung:</strong> ein „QA Home" pro Workspace mit <span class="mono">projects/</span>, <span class="mono">memory/</span>, <span class="mono">evidence/</span>. Das sind normale Dateien — wer sie versioniert, legt interne URLs, Test-User-Namen und Learnings ins Git. Empfehlung: privates Repo oder außerhalb des Produkt-Repos.</p>
+
+<h2><span class="no">05</span>Datenflüsse — was verlässt das Haus?</h2>
+<table>
+  <thead><tr><th>Kanal</th><th>Welche Daten</th><th>Ziel</th><th>Steuerbar?</th></tr></thead><tbody>
+  <tr><td><strong>Modell-Inferenz</strong></td><td>Ticket-Text, DOM/Snapshots, Code- und Log-Ausschnitte, Agent-Kontext</td><td>Modell-Provider (Anthropic, OpenRouter, Alibaba …) <strong>oder lokal</strong> (opencode + Ollama/vLLM)</td><td>Ja — Provider und Region frei wählbar; lokales Modell = kein externer Call</td></tr>
+  <tr><td><strong>JIRA</strong></td><td>Ticket lesen; Kommentar/Transition schreiben (nur wenn Shadow off)</td><td>Atlassian Cloud (<span class="mono">mcp.atlassian.com</span>) <strong>oder</strong> eigener DC-Server via <span class="mono">uvx mcp-atlassian</span></td><td>Ja — Deployment-Typ beim Onboarding</td></tr>
+  <tr><td><strong>Stage</strong></td><td>HTTP-Traffic wie ein echter Nutzer, Testdaten</td><td>eure Stage</td><td>Ja — Ziel steht in <span class="mono">PROJECT.md</span></td></tr>
+  <tr><td><strong>Installation/Update</strong></td><td>Paket- und Browser-Downloads</td><td>npm-Registry, GitHub, Playwright-CDN</td><td>Ja — interner Mirror/Proxy möglich</td></tr>
+  <tr><td><strong>Telemetrie</strong></td><td>—</td><td>—</td><td><strong>existiert nicht</strong></td></tr>
+  <tr><td><strong>Blueprint-Backend</strong></td><td>—</td><td>—</td><td><strong>existiert nicht</strong> (kein Server, kein Konto)</td></tr>
+</tbody></table>
+<p><strong>Bleibt lokal:</strong> <span class="mono">evidence/</span> (Screenshots, Videos, Traces, Logs), <span class="mono">memory/</span>, <span class="mono">projects/</span>, <span class="mono">.env.playwright-secrets</span>. <span class="mono">evidence/</span> ist per <span class="mono">.gitignore</span> ausgeschlossen. Screenshots gehen standardmäßig <strong>nicht</strong> ins Modell: Playwright MCP startet mit <span class="mono">--image-responses omit</span>, und die Denylist verbietet dem Agenten das Lesen von Bildern unter <span class="mono">evidence/</span>.</p>
+<div class="box"><strong>Der eine Punkt für die Freigabe:</strong> Der Modell-Provider ist ein Datenverarbeiter — alles, was der Agent sieht, kann dort ankommen. Für Firmengeheimnisse heißt das: AVV/DPA und Region klären, oder ein lokal gehostetes Modell über opencode fahren.</div>
+
+<h2><span class="no">06</span>Passwörter, Tokens, Firmengeheimnisse</h2>
+<p>Drei Stufen, in dieser Reihenfolge — die Werte sollen den Agenten <strong>nie</strong> erreichen:</p>
+<table>
+  <thead><tr><th>Stufe</th><th>Prinzip</th><th>Umsetzung</th></tr></thead><tbody>
+  <tr><td><strong>1 · Runner-Injection</strong> (bevorzugt)</td><td>Der Agent nennt nur Schlüsselnamen; der Runner lädt die Werte selbst und redigiert sie in der Ausgabe</td><td><span class="mono">qa-secrets.mjs run STAGE_USER STAGE_PASSWORD -- npx playwright test</span> — redigiert plain, base64, URL-encoded</td></tr>
+  <tr><td><strong>2 · MCP-Maskierung</strong></td><td>Werte werden serverseitig eingesetzt und in jeder Tool-Antwort maskiert</td><td><span class="mono">--secrets &lt;datei&gt;</span>; optional ephemeres 0700-Tempfile, beim Serverende gelöscht</td></tr>
+  <tr><td><strong>3 · Direkter Read</strong> (nur menschliche Freigabe)</td><td>Ausnahme, kein Default — der Agent kann die Freigabe nicht selbst setzen</td><td><span class="mono">{"secrets_read":"allow"}</span> in <span class="mono">.qa-guard.json</span>; Writes bleiben auch dann blockiert</td></tr>
+</tbody></table>
+<div class="cols">
+  <div>
+    <h3>Wo Werte liegen dürfen</h3>
+    <ul>
+      <li>macOS-Keychain (<span class="mono">security add-generic-password</span>), vom Hook gespiegelt; der Hook gibt nur Schlüsselnamen und Status aus.</li>
+      <li>JIRA-DC-PAT als Keychain-Service <span class="mono">JIRA_PAT_&lt;host&gt;</span> → nur in die Session-Umgebung, in keine Datei.</li>
+      <li>Vault/Password-Manager als Referenz für Mensch und Setup — nicht als Mid-Test-Zulieferer fürs Modell.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Verboten und blockiert</h3>
+    <ul>
+      <li><span class="mono">.env*</span> lesen, schreiben, kopieren, löschen (Default: block).</li>
+      <li>Secrets in Chat, Report, Commit oder Ticket-Kommentar.</li>
+      <li>Produktions-Credentials; echte PII oder Kartennummern als Testdaten.</li>
+      <li>Fremde MCP-Server aus globaler Config (können auf fremde <span class="mono">.env</span> zeigen).</li>
+    </ul>
+  </div>
+</div>
+<div class="box"><strong>Restrisiko, ehrlich:</strong> Ein Secret, das ein Prozess konsumiert, kann über Debugging, Logs oder Traces sichtbar werden. Das Repo benennt das selbst (<span class="mono">docs/rules/core/security.md</span> → „Sourcing pattern, honestly scoped").</div>
+
+<h2><span class="no">07</span>Risikoanalyse — Installation und Betrieb</h2>
+<p>Bewertet wird das <strong>aktive Installieren und Nutzen</strong>: Welche Risiken entstehen der Firma, wenn der Blueprint im eigenen Umfeld läuft? Skala 1–4 je Achse, <strong>ohne</strong> Gegenmaßnahmen; die Maßnahmen senken das Risiko, aber nicht auf null.</p>
+
+<div class="matrix">
+  <div class="ax"></div><div class="ax">gering</div><div class="ax">möglich</div><div class="ax">wahrscheinlich</div><div class="ax">sehr wahrsch.</div>
+
+  <div class="ax side">kritisch</div>
+  <div class="cell"></div><div class="cell l2"><span class="id">R1</span><span class="id">R5</span><span class="id">R6</span></div><div class="cell l3"><span class="id">R2</span></div><div class="cell"></div>
+
+  <div class="ax side">hoch</div>
+  <div class="cell"></div><div class="cell l2"><span class="id">R9</span></div><div class="cell l3"><span class="id">R4</span><span class="id">R7</span><span class="id">R10</span></div><div class="cell l3"><span class="id">R3</span></div>
+
+  <div class="ax side">spürbar</div>
+  <div class="cell"></div><div class="cell l1"><span class="id">R8</span></div><div class="cell l2"><span class="id">R11</span><span class="id">R12</span></div><div class="cell"></div>
+
+  <div class="ax side">gering</div>
+  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+</div>
+<p class="legend">1–4 niedrig · 5–8 mittel · 9–12 hoch · 13–16 kritisch · Zeilen = Auswirkung, Spalten = Wahrscheinlichkeit</p>
+
+<table>
+  <thead><tr><th>ID</th><th>Risiko und Szenario</th><th>Bewertung</th><th>Was es abfedert</th><th>Restrisiko</th></tr></thead><tbody>
+  <tr><td class="mono">R1</td><td><strong>Credential-Exposure.</strong> Der Agent liest Secrets oder schreibt sie in Logs, Traces oder Reports.</td><td>2×4 = <strong>8</strong><br>mittel</td><td>Guard blockt <span class="mono">.env*</span> per Default; Keychain-Referenzen; Maskierung im Browser-Layer; Redaktion der Runner-Ausgabe</td><td>Regex-Guard; Debug- und Trace-Ausgaben bleiben möglich</td></tr>
+  <tr><td class="mono">R2</td><td><strong>Prompt Injection.</strong> Ticket, Repo-Datei oder Webseite enthält Anweisungen — der Agent führt sie mit Shell-Rechten aus.</td><td>3×4 = <strong>12</strong><br>hoch</td><td>Stage-only, keine Prod-Creds, Shadow Mode, enge Allowlist, Writes nur menschlich</td><td>Keine Sandbox. Hochsicherheit: Container/VM + Network-Policy</td></tr>
+  <tr><td class="mono">R3</td><td><strong>Modell-Provider.</strong> Code, Tickets und DOM gehen an den Provider — Residenz, Training, Subunternehmer.</td><td>4×3 = <strong>12</strong><br>hoch</td><td>Provider und Region wählbar; AVV/DPA; lokales Modell über opencode</td><td>Hängt am Vertrag; ohne AVV nicht freigebbar</td></tr>
+  <tr><td class="mono">R4</td><td><strong>PII in Evidenz.</strong> Screenshots und Netzwerk-Logs mit Kundendaten liegen auf Platte, im Backup oder Sync-Share.</td><td>3×3 = <strong>9</strong><br>hoch</td><td><span class="mono">.gitignore</span>, Read-Deny für Bilder, Retention 30/365 Tage, Löschen als menschlicher Schritt</td><td>Retention ist manuell; Screenshots bleiben personenbezogen</td></tr>
+  <tr><td class="mono">R5</td><td><strong>Supply Chain.</strong> Fremde npm-Pakete, Hooks und Plugin-Updates kommen ungeprüft ins Haus.</td><td>2×4 = <strong>8</strong><br>mittel</td><td>Pinning, öffentliches Repo, <span class="mono">--dry-run</span>, interne Spiegelung</td><td>Update-Disziplin und Review bleiben Aufgabe des Teams</td></tr>
+  <tr><td class="mono">R6</td><td><strong>Hook-Code mit Benutzerrechten.</strong> Shell-Skripte laufen bei Session-Start und -Ende im eigenen Konto.</td><td>2×4 = <strong>8</strong><br>mittel</td><td>Vollständig auditierbar, Fixtures, keine Obfuskation</td><td>Fremder Code im eigenen Kontext</td></tr>
+  <tr><td class="mono">R7</td><td><strong>False PASS.</strong> Das Modell attestiert grün, obwohl der Fall kaputt ist — der Fehler entweicht.</td><td>3×3 = <strong>9</strong><br>hoch</td><td>Evidence v2 mit Hashes, Verdict Court, Coverage-Pflicht, Stop-Hook</td><td>Das Modell bleibt fehlbar; Stichproben bleiben sinnvoll</td></tr>
+  <tr><td class="mono">R8</td><td><strong>Falsche JIRA-Writes.</strong> Falsche Transition oder Ticket-Rauschen durch zu frühe Freigabe.</td><td>2×2 = <strong>4</strong><br>niedrig</td><td>Shadow Mode als Default, Write-Audit, Freigabe durch Menschen</td><td>Browser-Mode hat kein mechanisches Write-Log</td></tr>
+  <tr><td class="mono">R9</td><td><strong>Stage-Schaden.</strong> Destruktive Kommandos oder Testdaten-Kollisionen paralleler Sessions.</td><td>2×3 = <strong>6</strong><br>mittel</td><td>Guard, Stage-only, Leases und Namespaces (opt-in)</td><td>Solo ist der Default; Team-Modus muss aktiviert werden</td></tr>
+  <tr><td class="mono">R10</td><td><strong>Shadow IT.</strong> Teams installieren ohne Freigabe — unkontrollierte Datenflüsse und Evidenz.</td><td>3×3 = <strong>9</strong><br>hoch</td><td>Zentrale Verteilung, Checkliste, Shadow-Phase, Audit-Log</td><td>Organisatorisch, nicht technisch lösbar</td></tr>
+  <tr><td class="mono">R11</td><td><strong>Alpha-Reifegrad.</strong> Breaking Changes, dünner Support, Bus-Faktor 1.</td><td>3×2 = <strong>6</strong><br>mittel</td><td>Version pinnen, Pilot, Rollback, Changelog</td><td>Kein Hersteller-SLA</td></tr>
+  <tr><td class="mono">R12</td><td><strong>Kosten und Lock-in.</strong> Token-Kosten laufen aus dem Ruder; Bindung an ein Harness.</td><td>3×2 = <strong>6</strong><br>mittel</td><td>Fast Path, Modellwahl, opencode mit lokalem Modell</td><td>Modellkosten bleiben nutzungsabhängig</td></tr>
+</tbody></table>
+
+<div class="box"><strong>Die drei Entscheidungen vor dem Start:</strong> (1) <strong>Modell und AVV</strong> — Cloud mit Vertrag oder lokal; (2) <strong>Laufzeitgrenze</strong> — reicht der Guard, oder braucht es Container/VM mit Network-Policy; (3) <strong>Owner und Freigabe</strong> — wer liest die Shadow-Vorschläge und wer schaltet Writes frei. Ohne diese drei ist R2, R3 und R10 nicht beantwortet.</div>
+<div class="box blue"><strong>Was bewusst nicht im Risiko steckt:</strong> autonome Merges, Deploys oder Rollbacks. Die sind per Design ausgeschlossen (Regel, Shadow Mode, fehlende Rechte) — ein Restrisiko entsteht dort nur, wenn eine Organisation diese Grenze selbst aufweicht.</div>
+
+<h2><span class="no">08</span>Freigabe-Checkliste</h2>
+<div class="cols">
+  <div>
+    <h3>Organisation stellt bereit</h3>
+    <ul class="check">
+      <li>Modell-Entscheidung: Provider + Region + AVV, <em>oder</em> lokal (opencode + Ollama/vLLM)</li>
+      <li>JIRA-Zugang; Scopes auf Lesen + Kommentieren/Transition begrenzen</li>
+      <li>Stage-only-Zugang, dedizierte Test-User je Rolle, keine Prod-Creds</li>
+      <li>Secret-Storage: Keychain oder Vault, nicht <span class="mono">.env</span> im Repo</li>
+      <li>Pilotprojekt benannt + 1–2 Tickets</li>
+      <li>Review-Owner für die Shadow-Phase</li>
+      <li>Integrationsmodus entschieden; Version gepinnt oder gespiegelt</li>
+      <li>Evidenz-Ablage (lokale Platte, kein Sync-Share) + Retention-Fenster</li>
+      <li>Optional: Container/VM als Laufzeitgrenze</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Pilot: 2 Wochen Shadow Mode</h3>
+    <ul>
+      <li><strong>Woche 1–2:</strong> vollständig testen, nichts nach JIRA schreiben; Vorschläge landen in <span class="mono">proposed-report.md</span>.</li>
+      <li><strong>Kontrolle:</strong> <span class="mono">evidence/.audit/jira-writes.log</span> muss leer bleiben. Ein Eintrag ist ein Bug.</li>
+      <li><strong>Messgrößen:</strong> Pass-Rate, P0/P1, „wie oft musste ein Mensch routen", Learnings pro Run, Zeit pro Ticket.</li>
+      <li><strong>Erst danach</strong> Write-Freigabe — projektweise, menschlich, nicht global.</li>
+    </ul>
+    <div class="box green" style="margin-top:10px"><strong>Warum Shadow zuerst:</strong> Der teuerste Fehler ist ein falsches <span class="mono">Reopen</span> auf einem echten Ticket in Woche eins. Zwei Wochen Vorschläge sind die Evidenz, die eine Write-Freigabe verdient.</div>
+  </div>
+</div>
+
+<h2><span class="no">09</span>Drei Fragen, die jede Freigabe stellt</h2>
+<table>
+  <thead><tr><th>Frage</th><th>Antwort</th></tr></thead><tbody>
+  <tr><td>Verlässt unser Code oder das Repo die Firma?</td><td>Nur über den Modell-Provider — oder gar nicht, mit lokalem Modell. Kein eigener Telemetrie- oder Lizenz-Endpoint.</td></tr>
+  <tr><td>Kommen Passwörter ins Modell?</td><td>Nein, dreifach verhindert: Keychain-Referenzen, Maskierung im Browser-Layer, Guard blockt <span class="mono">.env*</span> standardmäßig.</td></tr>
+  <tr><td>Kann der Agent Tickets schließen oder deployen?</td><td>Nicht ohne menschliche Freigabe: Shadow Mode ist Default, Prod ist per Regel ausgeschlossen, Merges/Approvals/Rollbacks macht der Mensch.</td></tr>
+</tbody></table>
+
+<h2><span class="no">10</span>Fakten und Quellen</h2>
+<table>
+  <thead><tr><th>Fakt</th><th>Wert</th></tr></thead><tbody>
+  <tr><td>Version / Status</td><td>0.28.0, Alpha (APIs und Formate können sich ändern)</td></tr>
+  <tr><td>Lizenz</td><td>Apache-2.0; vendored Skills MIT, Herkunft dokumentiert</td></tr>
+  <tr><td>Repo</td><td>öffentlich, vollständig auditierbar, keine Obfuskation</td></tr>
+  <tr><td>Technik</td><td>Markdown, Bash, Python, TypeScript (opencode-Plugin)</td></tr>
+  <tr><td>Telemetrie / Lizenz-Check</td><td>keine</td></tr>
+  <tr><td>Server / Konto</td><td>keins</td></tr>
+  <tr><td>JIRA-Schreibzugriff</td><td>standardmäßig aus (Shadow Mode), auditierbar</td></tr>
+  <tr><td>Produktion</td><td>ausgeschlossen (Regel + Projektdatei)</td></tr>
+  <tr><td>Datenablage</td><td>lokale Dateien; <span class="mono">evidence/</span> gitignored</td></tr>
+  <tr><td>CI</td><td>grün für opencode 1.19.4 und 2.4.1 (27.11.2026); Runtime-Plugin-Smoke ist ohne Model-Key ein bewusster Skip</td></tr>
+</tbody></table>
+<p class="mono" style="font-size:12.5px;line-height:1.7">README.md · docs/architecture.md · .claude/rules/core/security.md · docs/rules/core/security.md · .claude/hooks/pre-tool-guard.sh · .claude/scripts/qa-secrets.mjs · .claude/hooks/resolve-secrets.sh · .claude/rules/core/evidence-policy.md · docs/artifact-strategy.md · .mcp.json · install.sh · docs/integration.md · docs/pilot-briefing.md</p>
+
+<footer>
+  QA Agent Blueprint — Fact Sheet für die Enterprise-Evaluierung · Stand 27.11.2026 · Version 0.28.0<br>
+  Langfassung mit denselben Aussagen und Dateipfaden: <span class="mono">docs/fact-sheet-enterprise.md</span> · Repo: <span class="mono">github.com/Sn4kyGit/qa-agent-blueprint</span><br>
+  Dieses Dokument beschreibt den Stand des Repos, keine Zusage für einen Produktivbetrieb. Alpha.
+</footer>
+
+</div>
+<div class="print-foot">QA Agent Blueprint · Fact Sheet Enterprise · 0.28.0 · Stand 27.11.2026</div>
+<script>
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('qa-fs-theme', next); } catch (e) {}
+});
+</script>
+</body>
+</html>
