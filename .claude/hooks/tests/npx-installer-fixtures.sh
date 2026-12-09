@@ -75,16 +75,19 @@ else
   fail "install passes flags through to install.sh" "log=$(cat "$LOG") out=$(cat "$WORK/2.out")"
 fi
 
-# ── 3. routing: setup / --guided / --non-interactive → install-wizard.sh ──
+# ── 3. routing: setup / --guided / --non-interactive / wizard flags → install-wizard.sh ──
 : > "$LOG"
 STUB_LOG="$LOG" node "$BIN" setup --target "$WORK/target" > "$WORK/3a.out" 2>&1
 STUB_LOG="$LOG" node "$BIN" install --guided --target "$WORK/target" > "$WORK/3b.out" 2>&1
 STUB_LOG="$LOG" node "$BIN" install --non-interactive --target "$WORK/target" > "$WORK/3c.out" 2>&1
-if [ "$(grep -c 'install-wizard.sh' "$LOG")" = "3" ] && \
-   ! grep -q -- "--guided" "$LOG" && grep -q -- "--non-interactive" "$LOG"; then
-  ok "setup/--guided/--non-interactive route to install-wizard.sh (--guided stripped)"
+STUB_LOG="$LOG" node "$BIN" install --quick --project SHOP --json --target "$WORK/target" > "$WORK/3d.out" 2>&1
+STUB_LOG="$LOG" node "$BIN" install --answer-file answers.json --target "$WORK/target" > "$WORK/3e.out" 2>&1
+if [ "$(grep -c 'install-wizard.sh' "$LOG")" = "5" ] && \
+   ! grep -q -- "--guided" "$LOG" && grep -q -- "--non-interactive" "$LOG" && \
+   grep -q -- "--quick --project SHOP --json" "$LOG" && grep -q -- "--answer-file answers.json" "$LOG"; then
+  ok "setup/--guided/--non-interactive/wizard flags route to install-wizard.sh (--guided stripped)"
 else
-  fail "setup/--guided/--non-interactive routing" "log=$(cat "$LOG")"
+  fail "setup/--guided/--non-interactive/wizard-flag routing" "log=$(cat "$LOG")"
 fi
 
 # ── 4. uninstall routing ──

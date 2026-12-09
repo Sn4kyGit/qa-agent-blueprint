@@ -47,7 +47,9 @@ npx qa-agent-blueprint@latest install --mode plugin --jira cloud --browser headl
 `install` without `--guided`/`--non-interactive` passes flags straight to
 `install.sh`; `install --non-interactive` runs the wizard against the env
 contract (`HARNESS_MODE`, `PROJECT_NAMES`, `JIRA_KIND`, … — see
-`install-wizard.sh --help`). `doctor` reports prerequisites and install state,
+`install-wizard.sh --help`), `install --answer-file f.json` does the same from
+a reproducible JSON answers file (`--json` emits the install report on stdout).
+`doctor` reports prerequisites and install state,
 `update` refreshes payload + plugin.
 
 **Guided path (clone + wizard).** Clone the repo and run the TUI wizard from

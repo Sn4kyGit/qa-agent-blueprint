@@ -52,13 +52,16 @@ Usage:
   npx qa-agent-blueprint@${pkg.version} install --non-interactive
                                      Wizard without prompts; configure via env
                                      (HARNESS_MODE, PROJECT_NAMES, JIRA_KIND, ...)
+  npx qa-agent-blueprint@${pkg.version} install --answer-file answers.json
+                                     Reproducible wizard run from a JSON file
   npx qa-agent-blueprint@${pkg.version} doctor [--target DIR]  Check prerequisites and install state
   npx qa-agent-blueprint@${pkg.version} update                 Refresh payload + update the plugin
   npx qa-agent-blueprint@${pkg.version} uninstall [--mode M --target DIR] [--yes]
 
-Wizard flags (--target, --non-interactive) and engine flags (--mode, --jira,
---jira-url, --browser, --model-setup, --cheap/--standard/--deep, --skill-profile,
---skills-exclude, --yes, ...) are passed through — see install.sh --help.
+Wizard flags (--target, --quick, --project, --answer-file, --json, --lang de|en,
+--non-interactive) and engine flags (--mode, --jira, --jira-url, --browser,
+--model-setup, --cheap/--standard/--deep, --skill-profile, --skills-exclude,
+--yes, ...) are passed through — see install-wizard.sh --help / install.sh --help.
 
 Global:
   --root DIR        use a specific blueprint payload (default: this package)
@@ -301,15 +304,15 @@ function main() {
       return code;
     }
     case "install": {
-      if (rest.includes("--guided")) {
+      // Wizard-only flags: if any is present, the wizard owns the run.
+      const wizardFlags = ["--guided", "--non-interactive", "--quick", "--answer-file", "--project", "--lang", "--json"];
+      const toWizard = rest.some(
+        (a) => wizardFlags.includes(a) || /^--(answer-file|project|lang)=/.test(a)
+      );
+      if (toWizard) {
         const wizardArgs = rest.filter((a) => a !== "--guided");
         const code = runScript(root, "install-wizard.sh", wizardArgs);
         if (code === 0) registerMarketplace(root, wizardArgs);
-        return code;
-      }
-      if (rest.includes("--non-interactive")) {
-        const code = runScript(root, "install-wizard.sh", rest);
-        if (code === 0) registerMarketplace(root, rest);
         return code;
       }
       const code = runScript(root, "install.sh", rest);

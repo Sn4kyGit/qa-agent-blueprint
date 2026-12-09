@@ -51,8 +51,11 @@ flag-driven one produce the same result.
 > hints, target state detection (an existing install offers update/uninstall/
 > abort instead of a blind re-install — re-running is an update/repair),
 > `--quick`/`--project <key[,key]>` for preset runs, an optional dry-run
-> preview before writing, and a post-install checklist. The embedded prompt
-> described here is the legacy TTY fallback.
+> preview before writing, and a post-install checklist. For automation and
+> agents: `--answer-file <f>` (JSON answers, reproducible), `--json` (pure
+> install-report.json on stdout) and `--lang de|en`; an `install-report.json`
+> always lands in the primary QA home. The embedded prompt described here is
+> the legacy TTY fallback.
 
 What it asks, with its defaults:
 

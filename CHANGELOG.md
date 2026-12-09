@@ -32,6 +32,19 @@ claude plugin update --scope project qa-agent-blueprint   # restart afterwards
   Plugin/Integrate gibt es nichts zu schreiben, der Schritt entfällt.
 - Schritt-Nummerierung dynamisch (keine feste „x/6"-Logik mehr bei bedingten
   Steps).
+- **Multi-Client-Rework**: freie Client-Anzahl (2–20 statt „3+"), pro Modus
+  werden die Konsequenzen erklärt (Plugin = Wizard pro Client-Repo; übrige
+  Modi = `qa-home-<KEY>/`-Subdirs mit getrenntem Wissen), optionaler Import
+  aus `clients.txt` (eine Zeile pro Key, `#`-Kommentare).
+
+### Added (Agent-Interface)
+- **`--answer-file <f>`** — reproduzierbare Läufe aus einer JSON-Answer-Datei
+  (impliziert `--non-interactive`; gleiche Keys wie der Env-Vertrag).
+- **`--json`** — `install-report.json` als reines JSON auf stdout
+  (menschenlesbare Ausgabe wandert nach stderr).
+- **`--lang de|en`** — Sprache der Oberfläche (Default: de; auch `--help`).
+- **`install-report.json`** wird nach jedem Lauf ins primäre QA-Home geschrieben
+  (Modus, Ziel, Projekte, JIRA, Browser, Modelle, Profil, Vorab-Zustand).
 
 ## [0.34.1] — 2026-12-09
 

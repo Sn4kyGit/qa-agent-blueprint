@@ -214,15 +214,16 @@ local directory. Pin a version
 `pnpm dlx`, `yarn dlx` and `bunx`. Rerun the same command to update.
 
 The wizard asks one question at a time: harness (Claude Code plugin / opencode /
-hybrid-shared / integrate), projects & clients (separate QA-homes for multi-client),
-JIRA (Cloud OAuth / Data Center PAT), browser mode, optional model lanes (opencode/
-shared only) and skill profile (integrate only). It preflights prerequisites with
-context-aware hints, offers update/uninstall/abort when the target already contains
-an install (never a blind re-install), shows an optional dry-run preview before
-writing and ends with a post-install checklist. Short on time? `setup --quick` runs
-a preset (plugin/cloud/headless) with a single confirmation — `--project SHOP`
-skips the key question too. For automation, skip the TUI and make every choice
-explicit:
+hybrid-shared / integrate), projects & clients (separate QA-homes for multi-client —
+free count or `clients.txt` import, one key per line), JIRA (Cloud OAuth / Data
+Center PAT), browser mode, optional model lanes (opencode/shared only) and skill
+profile (integrate only). It preflights prerequisites with context-aware hints,
+offers update/uninstall/abort when the target already contains an install (never a
+blind re-install), shows an optional dry-run preview before writing and ends with a
+post-install checklist — plus an `install-report.json` in the QA home. Short on
+time? `setup --quick` runs a preset (plugin/cloud/headless) with a single
+confirmation — `--project SHOP` skips the key question too. UI language: `--lang
+de|en`. For automation, skip the TUI and make every choice explicit:
 
 ```bash
 npx qa-agent-blueprint@latest install --mode plugin --jira cloud --browser headless --yes
@@ -230,6 +231,9 @@ npx qa-agent-blueprint@latest install --mode plugin --jira cloud --browser headl
 # or wizard-driven non-interactive (env contract):
 HARNESS_MODE=opencode PROJECT_NAMES="SHOP,ACME" JIRA_KIND=cloud \
   npx qa-agent-blueprint@latest install --non-interactive
+
+# or reproducible from a JSON answers file (machine-readable report on stdout):
+npx qa-agent-blueprint@latest install --answer-file answers.json --json
 ```
 
 More commands: `doctor` (prerequisites + install state), `update`, `uninstall`,

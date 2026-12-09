@@ -12,6 +12,9 @@
 #   - full interactive PTY runs (fallback UI and gum TUI) incl. dry-run preview,
 #     skipped model step for plugin, and the post-install checklist
 #   - --quick preset run (exactly one question) and target state detection
+#   - --answer-file + --json (machine-readable contract for agents) and the
+#     install-report.json written into the QA home
+#   - clients.txt import (free client count, comments skipped) and --lang en
 #
 # The gum-rendering path delegates 1:1 to the gum CLI inside thin wrappers; the
 # fallbacks and the install.sh argv contract are the regression surface here.
@@ -444,6 +447,165 @@ if STUB_LOG="$LOG" HARNESS_MODE=plugin bash "$WIZ" --target "$STATE_T" --non-int
   ok "state detection: existing install → update warning + mode-conflict hint"
 else
   fail "state detection: existing install → update warning + mode-conflict hint" "log=$(cat "$LOG") out=$(cat "$WORK/12.out")"
+fi
+
+# ── 13. answer file + --json: machine-readable contract for agents ──
+cat > "$WORK/answers.json" <<'EOF'
+{
+  "HARNESS_MODE": "opencode",
+  "PROJECT_NAMES": ["SHOP", "ACME"],
+  "JIRA_KIND": "datacenter",
+  "JIRA_URL": "https://jira.example.com",
+  "BROWSER_MODE": "headful",
+  "MODEL_SETUP": "now",
+  "MODEL_CHEAP": "a/b",
+  "MODEL_STANDARD": "c/d",
+  "MODEL_DEEP": "e/f"
+}
+EOF
+LOG="$WORK/13.log"; resetlog "$LOG"
+if STUB_LOG="$LOG" bash "$WIZ" --target "$TARGET" --answer-file "$WORK/answers.json" --json \
+     > "$WORK/13.json" 2> "$WORK/13.out" && \
+   python3 - "$WORK/13.json" "$TARGET/qa-home-SHOP/install-report.json" "$LOG" <<'PY'
+import json, sys
+stdout_report = json.load(open(sys.argv[1]))          # pure JSON on stdout
+file_report = json.load(open(sys.argv[2]))
+log = open(sys.argv[3]).read()
+ok = True
+def check(cond, label):
+    global ok
+    print(("ok    " if cond else "FAIL  ") + "json " + label)
+    ok = ok and cond
+check(stdout_report["mode"] == "opencode", "stdout is pure JSON (json.load succeeded)")
+check(stdout_report["projects"] == ["SHOP", "ACME"], "projects from answer file")
+check(stdout_report["jira"]["url"] == "https://jira.example.com", "datacenter url")
+check(stdout_report["models"]["cheap"] == "a/b", "model lanes")
+check(file_report == stdout_report, "report file matches stdout")
+check("--jira-url https://jira.example.com" in log and "qa-home-ACME" in log,
+      "install.sh argv from answer file")
+sys.exit(0 if ok else 1)
+PY
+then
+  ok "answer-file + --json: reproducible machine-readable run"
+else
+  fail "answer-file + --json: reproducible machine-readable run" "out=$(cat "$WORK/13.out")"
+fi
+
+# ── 14. clients.txt import (interactive, plugin multi-client) ──
+printf 'ALPHA\n# Kommentar wird ignoriert\nBETA\nGAMMA\n' > "$ROOT/clients.txt"
+if python3 - "$WIZ" "$ROOT" "$TARGET" "$WORK/14.log" <<'PY'
+import fcntl, os, pty, select, struct, sys, termios, time
+
+wiz, root, target, stub_log = sys.argv[1:5]
+open(stub_log, "w").close()
+
+env = os.environ.copy()
+env["STUB_LOG"] = stub_log
+env["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+env["TERM"] = "dumb"
+
+steps = [
+    ("Harness wählen", "1\n"),            # plugin
+    ("Wie viele Projekte", "3\n"),        # third option = import from file
+    ("Pfad zur Datei", "clients.txt\n"),  # file with ALPHA/BETA/GAMMA
+    ("Wo läuft euer JIRA", "1\n"),        # cloud
+    ("Soll der Browser", "2\n"),          # headless
+    ("Vorschau", "n\n"),                  # no preview
+    ("Installation so ausführen", "y\n"), # confirm
+]
+
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(root)
+    os.execvpe("bash", ["bash", wiz, "--target", target], env)
+
+fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+
+out = b""
+sent = 0
+status = None
+deadline = time.time() + 30
+while time.time() < deadline:
+    r, _, _ = select.select([fd], [], [], 0.5)
+    if r:
+        try:
+            chunk = os.read(fd, 4096)
+        except OSError:
+            break
+        if not chunk:
+            break
+        out += chunk
+        if sent < len(steps) and steps[sent][0].encode() in out:
+            os.write(fd, steps[sent][1].encode())
+            sent += 1
+    done, st = os.waitpid(pid, os.WNOHANG)
+    if done:
+        status = st
+        break
+
+if status is None:
+    for _ in range(20):
+        done, st = os.waitpid(pid, os.WNOHANG)
+        if done:
+            status = st
+            break
+        time.sleep(0.1)
+
+if status is None:
+    os.kill(pid, 9)
+    os.waitpid(pid, 0)
+    print("FAIL  clients pty: wizard did not finish within 30s")
+    print("      sent %d/%d; output tail: %s" % (sent, len(steps), out[-400:].decode("utf-8", "replace")))
+    sys.exit(1)
+
+text = out.decode("utf-8", "replace")
+stub = open(stub_log).read()
+checks = [
+    (sent == len(steps), "all prompts answered (%d/%d)" % (sent, len(steps))),
+    (os.waitstatus_to_exitcode(status) == 0, "wizard exit 0"),
+    ("ALPHA BETA GAMMA" in text, "imported keys shown in summary (comments skipped)"),
+    ("3 (ALPHA BETA GAMMA)" in text, "count derived from file"),
+    (stub.count("RUN") == 1 and "--mode plugin" in stub, "plugin multi: one run (per-repo note shown)"),
+]
+bad = 0
+for good, label in checks:
+    if good:
+        print("ok    clients pty %s" % label)
+    else:
+        print("FAIL  clients pty %s" % label)
+        bad += 1
+sys.exit(1 if bad else 0)
+PY
+then
+  ok "clients.txt import: keys imported, comments skipped"
+else
+  fail "clients.txt import: keys imported, comments skipped"
+fi
+
+# ── 15. --lang en renders the English UI ──
+LOG="$WORK/15.log"; resetlog "$LOG"
+if STUB_LOG="$LOG" bash "$WIZ" --target "$TARGET" --lang en --non-interactive > "$WORK/15.out" 2>&1 && \
+   grep -q "Next steps:" "$WORK/15.out" && grep -q "Post-install check" "$WORK/15.out" && \
+   ! grep -q "Nächste Schritte" "$WORK/15.out"; then
+  ok "--lang en renders the English UI"
+else
+  fail "--lang en renders the English UI" "$(head -20 "$WORK/15.out")"
+fi
+
+# ── 16. free client count: 4 clients → 4 QA homes + report content ──
+LOG="$WORK/16.log"; resetlog "$LOG"
+if STUB_LOG="$LOG" HARNESS_MODE=opencode PROJECT_NAMES="A,B,C,D" \
+   bash "$WIZ" --target "$TARGET" --non-interactive > "$WORK/16.out" 2>&1 && \
+   [ "$(grep -c '^RUN' "$LOG")" = "4" ] && grep -q "qa-home-D" "$LOG" && \
+   python3 - "$TARGET/qa-home-A/install-report.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+raise SystemExit(0 if r["projects"] == ["A", "B", "C", "D"] and r["project_count"] == 4 else 1)
+PY
+then
+  ok "free client count: 4 clients → 4 QA homes + complete report"
+else
+  fail "free client count: 4 clients → 4 QA homes + complete report" "log=$(cat "$LOG") out=$(cat "$WORK/16.out")"
 fi
 
 echo
