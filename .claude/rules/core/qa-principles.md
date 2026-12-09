@@ -41,6 +41,9 @@ happy path AND at least one edge case are covered, evidence exists
 (`.claude/rules/core/evidence-policy.md`), and the result is reported in the
 project's format with a verdict (PASS / FAIL / BLOCKED).
 
+Several tickets in one request: done only when every ticket meets that bar (or
+is BLOCKED with proof / explicitly raised) — never "not tested" without reason.
+
 ## Risk-based testing
 
 Time is finite — spend it where failure hurts most. Default ordering for a normal

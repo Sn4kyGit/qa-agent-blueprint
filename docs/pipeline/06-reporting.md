@@ -33,6 +33,12 @@ Observations:         <from observation channel and observation pass>
 Attachments:          <evidence filenames — the files are attached to this ticket>
 ```
 
+`NOT TESTED (<reason>)` is allowed per acceptance criterion — always with its
+reason. A whole ticket may never appear as "not tested" without a verdict: in
+a multi-ticket request the report accounts for **every given ticket key** with
+its own verdict (or BLOCKED + proof of the blocker) — a bare "X not tested"
+line is a defect, not a report.
+
 The status line always comes first. Someone skimming must know after one line.
 NO_TEST has no comment, attachment, transition or bug. NEEDS_REVIEW requires
 `interactive: true` and is only the two-branch proposal comment — no attachments,

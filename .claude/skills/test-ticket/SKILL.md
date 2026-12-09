@@ -13,8 +13,16 @@ orchestration to `qa-manager`.
 
 ## Steps
 
-1. Parse the ticket key from the argument (`SHOP-1234`). If missing, ask for one.
-   An explicit product (`--product=ADMIN`, or "test this in the admin") overrides
+1. Parse the ticket key(s) from the argument (`SHOP-1234`; a list such as
+   `SHOP-1, SHOP-2, SHOP-3` or "teste SHOP-1 und SHOP-2" is one assignment).
+   If missing, ask for one. **Complete the given set:** work a list sequentially
+   to the end — one full run (intake → … → verdict → report) per ticket — and
+   never stop early silently. Every given ticket ends in a verdict
+   (PASS/FAIL/BLOCKED/NEEDS_REVIEW/NO_TEST) with its own evidence, or in an
+   explicit BLOCKED with proof of the blocker, or — only when you genuinely
+   cannot continue — in an explicit question to the user naming the ticket and
+   the obstacle. A report that lists a given ticket as "not tested" without a
+   reason is a defect, not a report. An explicit product (`--product=ADMIN`, or "test this in the admin") overrides
    automatic product routing. Read enough of `projects/<KEY>/PROJECT.md` to run the
    preflight and select the JIRA access channel. Unknown project prefix or missing
    project file → stop and run `onboard-project` (or tell the user to). A

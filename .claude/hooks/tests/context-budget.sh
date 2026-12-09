@@ -74,13 +74,21 @@
 #               the "VPN forgotten" false-positive factory). Budget 8120 →
 #               8400 by user decision: the reserve target is now ~500 tokens,
 #               not 300.
+#   2026-12-09  "complete the given set" (~100 tok net): field report — with
+#               several tickets handed over, the agent stopped early and wrote
+#               a bare "not tested" line into the copy-paste report. The norm
+#               must bind before any skill runs (it governs the assignment
+#               itself, not a topic): one router hard rule in both routers +
+#               one DoD sentence in qa-principles.md; the verdict/evidence
+#               detail stays in the test-ticket skill and docs/pipeline/.
+#               Budget 8400 → 8600.
 #
 # Usage:  bash .claude/hooks/tests/context-budget.sh
 # Exit:   0 within budget, 1 over.
 #
 set -uo pipefail
 
-BUDGET_TOKENS="${QA_CONTEXT_BUDGET:-8400}"
+BUDGET_TOKENS="${QA_CONTEXT_BUDGET:-8600}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"

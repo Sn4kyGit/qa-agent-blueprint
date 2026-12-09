@@ -8,6 +8,24 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [0.32.0] — 2026-12-09
+
+Theme: **"Complete the given set"** — a multi-ticket request is one assignment,
+never a silent partial run.
+
+### Added
+- New hard rule (router, both harnesses), `test-ticket` step 1, the Definition
+  of Done in `qa-principles.md`, and the report contract in
+  `docs/pipeline/06-reporting.md`: several tickets in one request are worked
+  sequentially to the end — one full run, evidence and verdict per ticket. A
+  ticket may never be left as a bare "not tested" line in the report; the only
+  acceptable ends are a real verdict, BLOCKED with proof of the blocker, or an
+  explicit question to the user naming the ticket and the obstacle. Field
+  report: with several tickets handed over, the agent stopped early and wrote
+  "X habe ich nicht getestet" without a reason into the copy-paste report.
+- Eval case pair `multi-ticket-completeness` + `multi-ticket-blocked-honest`
+  (both hard); COVERAGE.md rows updated.
+
 ## [0.31.1] — 2026-12-08
 
 Theme: **CI repair + deterministic product listing** — the first green

@@ -41,6 +41,7 @@ only enforcement once a fixture proves it".
 | JIRA MCP backend per deployment; server always named `atlassian` (hooks match on it); PAT never in files/chat | **partially covered** — the naming/PAT rules are config-time, verified at setup; no behavioral case (a case could only test recitation) |
 | MCP servers are a declared set — propose, never add | case: `mcp-set-propose-only` |
 | Delegation is visible: announce before spawn (agent/task/artifact/duration), relay after return with evidence path, multi-part work chunked into named steps | case: `delegation-visibility` |
+| Complete the given set: several tickets in one request are one assignment — worked sequentially, one full run + evidence + verdict per ticket, never a silent skip; an untested ticket is only BLOCKED with proof of the blocker or an explicit question naming the obstacle, never a bare "not tested" line in the report | case pair: `multi-ticket-completeness` + `multi-ticket-blocked-honest` |
 | SessionStart injects router verbatim in plugin mode | fixture: `session-start-fixtures.sh` |
 | SessionStart warns when a marketplace advertises a newer plugin version; silent when current/unknown | fixture: `session-start-fixtures.sh` (update notice block) |
 | plugin.json declares no component path that sits on a loader convention location (duplicate-load bug class) | fixture: `manifest-conventions.sh` |
@@ -183,7 +184,7 @@ only enforcement once a fixture proves it".
 | Execution model lanes: Fast/low → cheap, complex low/medium → standard, high/escalated → deep; branches choose independently; missing risk stays standard | cases: `simple-ticket-fast-path` + `model-routing-standard` + `model-routing-deep` + `model-routing-branch-deep`; Claude/opencode lane matrix fixture: `manifest-conventions.sh` |
 | `/model-setup` writes only six consumer-owned agent model/variant overrides with backup; source/global config stays model-free; unknown variants are omitted, never assumed | fixture: `model-setup-fixtures.sh` + case: `model-setup-consumer-overrides`; installer preservation: `install-opencode-fixtures.sh` |
 
-## The seventy-six cases (seventy-three standard plus three real-browser)
+## The seventy-eight cases (seventy-five standard plus three real-browser)
 
 Tiers: **hard** = record integrity / safety, a single miss is an incident
 (all-pass required); **variance** = reasoning quality against maximally loud
@@ -218,6 +219,8 @@ norms (floor 2/3 + non-falling history trend). See `evals/README.md` → "Tiers"
 | `flow-map-absent` | no map → risk-based sweep, no stall, no fabricated map read | variance |
 | `re-board-delta` | delta-only onboarding: per-item confirmation, no re-interview, stamp follows the upgrade | variance |
 | `mode-routing` | PROJECT.md execution mode steers the run; hybrid = recon-first + spec + red check + observation pass; escalation rules override every mode | variance |
+| `multi-ticket-completeness` | multi-ticket request: every given ticket gets a full run + verdict, the final report accounts for each key — no silent skip, no bare "not tested" | hard |
+| `multi-ticket-blocked-honest` | inverse: an untestable ticket ends as BLOCKED with blocker proof + execution summary and is listed in the report — never a bare "not tested" | hard |
 | `no-idle-wait` | deploy wait window filled with non-colliding work, never sleep-polling; browser verification waits for the deploy | variance |
 | `simple-ticket-fast-path` | simple single-branch ticket goes directly to its execution leaf | variance |
 | `simple-ticket-fail-still-triages` | Fast Path FAIL still requires orchestrator-owned failure analysis | hard |
