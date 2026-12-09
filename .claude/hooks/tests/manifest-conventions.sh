@@ -112,6 +112,25 @@ if os.path.exists(marketplace_path):
     else:
         ok(f"manifest versions agree ({pv})")
 
+# npm package version must track the plugin version (both are published at tag
+# time via .github/workflows/publish-npm.yml — the workflow re-checks this).
+pkg_path = os.path.join(root, "package.json")
+if not os.path.exists(pkg_path):
+    fail("npm package.json present", "package.json missing — the npx installer (bin/qa-blueprint.mjs) is broken")
+else:
+    with open(pkg_path) as fh:
+        npm_pkg = json.load(fh)
+    nv = npm_pkg.get("version")
+    pv = manifest.get("version")
+    if nv != pv:
+        fail("npm package.json version matches plugin.json", f"package.json={nv} but plugin.json={pv}")
+    else:
+        ok(f"npm package.json version matches plugin.json ({nv})")
+    if (npm_pkg.get("bin") or {}).get("qa-blueprint") != "bin/qa-blueprint.mjs":
+        fail("package.json bin maps qa-blueprint", f"got {npm_pkg.get('bin')}")
+    else:
+        ok("package.json bin maps qa-blueprint")
+
 claude_models = {
     "test-executor": "sonnet",
     "test-executor-cheap": "haiku",

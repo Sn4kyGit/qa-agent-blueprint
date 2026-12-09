@@ -38,9 +38,8 @@ welcome. For security vulnerabilities, see [SECURITY.md](SECURITY.md).
 ## Quick start
 
 ```bash
-# 1. Install (Claude Code)
-claude plugin marketplace add Sn4kyGit/qa-agent-blueprint
-claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-marketplace
+# 1. Install (guided wizard — no clone, no GitHub auth)
+npx qa-agent-blueprint@latest setup
 
 # 2. Restart Claude Code, then onboard your project
 /onboard-project
@@ -202,27 +201,67 @@ sweeps at the neighboring flows curated there, instead of guessing.
 
 ## Install
 
-### Claude Code (plugin — recommended)
+### Recommended: guided setup via npx
+
+```bash
+npx qa-agent-blueprint@latest setup
+```
+
+No clone, no `gh auth login` — the npm package bundles the installer, copies its
+payload to `~/.qa-agent-blueprint/` and registers the Claude Code plugin from that
+local directory (the repo being private doesn't matter on this path). Pin a version
+(`npx qa-agent-blueprint@x.y.z …`) for reproducible automation runs. Also works via
+`pnpm dlx`, `yarn dlx` and `bunx`. Rerun the same command to update.
+
+The wizard asks one question at a time: harness (Claude Code plugin / opencode /
+hybrid-shared / integrate), projects & clients (separate QA-homes for multi-client),
+JIRA (Cloud OAuth / Data Center PAT), browser mode, optional model lanes and skill
+profile. For automation, skip the TUI and make every choice explicit:
+
+```bash
+npx qa-agent-blueprint@latest install --mode plugin --jira cloud --browser headless --yes
+
+# or wizard-driven non-interactive (env contract):
+HARNESS_MODE=opencode PROJECT_NAMES="SHOP,ACME" JIRA_KIND=cloud \
+  npx qa-agent-blueprint@latest install --non-interactive
+```
+
+More commands: `doctor` (prerequisites + install state), `update`, `uninstall`,
+`install --help`. Check your machine any time with:
+
+```bash
+npx qa-agent-blueprint@latest doctor
+```
+
+<details>
+<summary><b>Alternatives</b> — native plugin commands, or clone + bash installers</summary>
+
+**Native plugin commands** (needs git access to the repo):
 
 ```bash
 claude plugin marketplace add Sn4kyGit/qa-agent-blueprint
 claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-marketplace
 ```
 
-Restart Claude Code and accept the trust dialog. That's it.
+Restart Claude Code and accept the trust dialog.
 
-**Or use the installer wizard** (guided, one question at a time):
+**Clone + bash installers** (for hacking on the blueprint):
 
 ```bash
 git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
-~/qa-blueprint/install.sh --target <your-project>
+~/qa-blueprint/install-wizard.sh --target <your-project>                  # guided TUI (gum optional)
+~/qa-blueprint/install.sh --mode opencode --target <your-project> --yes   # engine, flags only
 ```
+
+`install.sh` is the install engine (`--help` for all flags, `--dry-run` to
+preview); `install-wizard.sh` is the guided UX on top of it.
+
+</details>
 
 ### opencode (any model: Kimi, GLM, GPT, …)
 
 ```bash
-git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
-~/qa-blueprint/install.sh --mode opencode --target <your-project> --yes
+npx qa-agent-blueprint@latest install --mode opencode --target <your-project> --yes
 ```
 
 Model-agnostic — use whatever model you have via `/models`. The blueprint pins none.
@@ -230,27 +269,16 @@ Model-agnostic — use whatever model you have via `/models`. The blueprint pins
 ### Both harnesses (shared QA home)
 
 ```bash
-~/qa-blueprint/install.sh --mode shared --target <your-project>
+npx qa-agent-blueprint@latest install --mode shared --target <your-project> --yes
 ```
 
 Alternating Claude Code and opencode in one QA home, no re-onboarding.
 
 ### Prerequisites
 
-- Node.js ≥ 18 (`brew install node`)
+- Node.js ≥ 18 (`brew install node`) — the npx path needs it
 - Claude Code (`npm install -g @anthropic-ai/claude-code`) or opencode (`npm install -g opencode-ai`)
-- GitHub auth (`gh auth login`) — needed while the repo is private
-
-<details>
-<summary><b>Manual install</b> (no wizard)</summary>
-
-1. Add the marketplace: `claude plugin marketplace add Sn4kyGit/qa-agent-blueprint`
-2. Install the plugin: `claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-marketplace`
-3. Restart and accept the trust dialog.
-
-The plugin registers hooks, skills, agents, and MCP servers automatically.
-
-</details>
+- GitHub auth (`gh auth login`) — only for the native plugin-commands path while the repo is private
 
 ---
 
@@ -265,6 +293,12 @@ The plugin registers hooks, skills, agents, and MCP servers automatically.
    until you write `Shadow mode: off` in the project file
 
 ### Updating
+
+```bash
+npx qa-agent-blueprint@latest update     # refreshes payload + plugin — restart after
+```
+
+Or the plain plugin commands:
 
 ```bash
 claude plugin marketplace update qa-agent-blueprint-marketplace

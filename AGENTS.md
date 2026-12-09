@@ -35,22 +35,39 @@ If a harness cannot run the first four rows, it is not a supported surface —
 
 ## Setup — guided wizard, or two commands (verified end-to-end 2026-09-07, claude 2.1.263)
 
-**Guided path (the human's UX).** Clone the repo and run the installer wizard
-from inside the consumer project — it asks mode, target, JIRA deployment,
+**npx path (shortest — no clone, no GitHub auth).** The npm package bundles the
+whole installer and registers the plugin from a local `~/.qa-agent-blueprint/`
+payload, so the private-repo `gh auth login` step is not needed on this path:
+
+```bash
+npx qa-agent-blueprint@latest setup                              # human: guided TUI
+npx qa-agent-blueprint@latest install --mode plugin --jira cloud --browser headless --yes   # agent/CI
+```
+
+`install` without `--guided`/`--non-interactive` passes flags straight to
+`install.sh`; `install --non-interactive` runs the wizard against the env
+contract (`HARNESS_MODE`, `PROJECT_NAMES`, `JIRA_KIND`, … — see
+`install-wizard.sh --help`). `doctor` reports prerequisites and install state,
+`update` refreshes payload + plugin.
+
+**Guided path (clone + wizard).** Clone the repo and run the TUI wizard from
+inside the consumer project — it asks mode, target, JIRA deployment,
 browser mode and optional model lanes one question at a time, and writes
 nothing until the final confirmation:
 
 ```bash
 git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
-~/qa-blueprint/install.sh --target <consumer-repo>
+~/qa-blueprint/install-wizard.sh --target <consumer-repo>
 ```
 
 As an agent you usually have no TTY for the wizard: skip it and pass the
 answers as flags — `--mode`, `--jira cloud|datacenter --jira-url <url>`,
 `--browser headless|headful`, `--model-setup now|later|skip`. `--yes` alone
 takes the defaults (Cloud, headless, no model setup) and does **not** answer
-the wizard's preference questions. Wizard and flags run the same code; the
-rest of this runbook applies unchanged.
+the wizard's preference questions. Wizard and flags run the same code
+(`install.sh` is the engine; its own `--wizard` prompt is legacy); the
+rest of this runbook applies unchanged. Skill profiles (`--skill-profile`)
+apply to integrate mode only (v1).
 
 **Plugin path — two commands.** Run from inside the consumer project:
 
@@ -348,13 +365,18 @@ change to **rules, skills, or the router**, also run the behavioral evals and
 update the norm→test matrix (`evals/COVERAGE.md`) if you touched a norm:
 
 ```bash
-for t in .claude/hooks/tests/*.sh; do bash "$t"; done   # "within budget" + 26x "all fixtures passed"
+for t in .claude/hooks/tests/*.sh; do bash "$t"; done   # every suite ends in "all fixtures passed" (+ "within budget")
 claude plugin validate .
 bash evals/run.sh                                        # behavioral gate: exit 1 below 0.9
 # or billed per-token via OpenRouter instead of subscription quota (key in
 # gitignored evals/.env.openrouter; see evals/README.md → "Billing via OpenRouter"):
 bash evals/run-openrouter.sh
 ```
+
+The npx installer (`bin/qa-blueprint.mjs` + `package.json`) is covered by
+`npx-installer-fixtures.sh` inside the battery; `npm pack --dry-run` shows what
+ships in the npm payload (it must never contain `evidence/`, `evals/` or
+`.env.playwright-secrets`).
 
 opencode-side equivalents (single entry: `bash opencode/tests/run-all.sh` =
 bun unit tests + the bash battery above):
@@ -370,16 +392,19 @@ touched (`evals/COVERAGE.md` maps norm → case); the full gate is a pre-release
 step. Standard eval sessions always strip MCP; browser sessions enable only the
 pinned Playwright MCP — see `evals/README.md` → "Cost discipline".
 
-Releasing: bump `version` in BOTH `.claude-plugin/plugin.json` and
-`.claude-plugin/marketplace.json` (they must agree — `manifest-conventions.sh`
-checks this early), add the `CHANGELOG.md` entry, commit, then **update
+Releasing: bump `version` in ALL THREE of `.claude-plugin/plugin.json`,
+`.claude-plugin/marketplace.json` and `package.json` (they must agree —
+`manifest-conventions.sh` checks this early), add the `CHANGELOG.md` entry, commit, then **update
 smoke-test before tagging**: in a scratch consumer, install the *previous*
 release, run `claude plugin marketplace update qa-agent-blueprint-marketplace`
 + `claude plugin update --scope project qa-agent-blueprint`, and verify
 `claude plugin details` shows the new version with the full inventory (the
 0.2.0 duplicate-hooks bug only ever appeared on update+restart, never in
 `validate`). Then `claude plugin tag --push -m "%s"`. The tag command
-validates manifest agreement and refuses a dirty tree. Finally create the
+validates manifest agreement and refuses a dirty tree. The tag also triggers
+`.github/workflows/publish-npm.yml`, which publishes the npm package (the npx
+installer payload) after re-checking version agreement and running the two
+installer fixture suites — it needs the `NPM_TOKEN` repo secret. Finally create the
 GitHub release. The release notes are **reader-friendly prose, not the raw
 changelog**: one-sentence headline, then "Warum" (the problem in plain
 language), "Was sich ändert" (what the user notices), "Außerdem" (minor

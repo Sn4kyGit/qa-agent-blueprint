@@ -8,6 +8,61 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [Unreleased]
+
+### Added
+- **`install-wizard.sh`** — Gum-powered TUI-Installer (6 Schritte: Harness, Projekte/Clients,
+  JIRA, Browser, Model Lanes, Skill Profil) mit Non-Interactive-Modus für CI/CD und
+  Graceful Fallback (Numbered Menus) ohne gum. (Commit c1f2d7c)
+- **npx-Installer (ecc-Muster)** — `npx qa-agent-blueprint@<version>` mit den
+  Subcommands `setup` (TUI-Wizard), `install` (Passthrough zu `install.sh`; `--guided`
+  bzw. `--non-interactive` routen in den Wizard), `doctor`, `update`, `uninstall`.
+  Das Paket bündelt die Payload, kopiert sie nach `~/.qa-agent-blueprint/`
+  (Symlinks von opencode/shared-Installationen und das Plugin-Marketplace überleben
+  die npm-Cache-Eviction) und registriert sie als **lokales** Claude-Plugin-Marketplace
+  — kein GitHub-Auth nötig, obwohl das Repo privat ist. Veröffentlichung via
+  `.github/workflows/publish-npm.yml` (Tag-Trigger, Version-Agreement + Installer-
+  Fixtures als Gate).
+- **Fixture-Suites** — `install-wizard-fixtures.sh` (19 Checks: Env-Vertrag bis ins
+  `install.sh`-argv, Validierung, Skill-Gating, Fallback-Rendering, Spinner-
+  Fehleranzeige, kompletter interaktiver PTY-Run ohne gum) und
+  `npx-installer-fixtures.sh` (10 Checks: Command-Routing, argv-Contract,
+  Stable-Payload-Copy, Schutz bestehender Home-Verzeichnisse, `doctor`).
+
+### Changed
+- **Eine Wizard-Story** (README + AGENTS.md): `npx … setup` > `install-wizard.sh` >
+  `install.sh` als Engine (der eingebaute `--wizard`-Prompt ist Legacy).
+  Skill-Profile werden nur noch dort beworben, wo sie greifen (integrate).
+- `install-wizard-fixtures.sh` → `install-builtin-wizard-fixtures.sh` (testet den
+  eingebauten Wizard von `install.sh`; die neue Suite testet `install-wizard.sh`).
+- Release-Konvention: `package.json` muss mit `plugin.json`/`marketplace.json`
+  übereinstimmen (geprüft in `manifest-conventions.sh` und im npm-Publish-Workflow).
+
+### Fixed
+- **Non-Interactive-Modus ignorierte alle Env-Vars** — die Global-Defaults haben
+  `HARNESS_MODE`, `PROJECT_NAMES`, `JIRA_KIND` etc. vor dem Einlesen gelöscht; jeder
+  CI-Run landete still bei Default (plugin, Projekt SHOP). Env-Werte werden jetzt
+  respektiert und vor der Installation validiert (Enums, datacenter→URL, Model-Lanes,
+  custom→exclude, Projektname-Charset). `PROJECT_COUNT` ohne `PROJECT_NAMES` ist jetzt
+  ein klarer Fehler statt eines stillen Fehlverhaltens.
+- **Skill-Profil (Step 6) war ein toter Pfad** — `--skill-profile/--skills-exclude` wirkt
+  nur bei `--mode integrate`; der Wizard hat die Auswahl trotzdem beworben und die Flags
+  mitgeschickt (install.sh hat sie still verworfen). Step 6 läuft jetzt nur bei Harness
+  „Integrate"; alle anderen Modi erklären, dass alle 37 Skills installiert werden.
+- **Model-Lanes „Enter für Default"** führte für opencode/shared in einen Abbruch
+  (`--model-setup now` ohne `--cheap/--standard/--deep`). Unvollständige Lanes setzen
+  jetzt `skip` statt zu crashen.
+- **Gum-Fallbacks** zeigten Flag-Werte statt Text (`gum_style` gab `$2` aus), `gum_choose`
+  nutzte `select` ohne TTY-Check. Fallbacks sind jetzt funktional; ohne interaktiven TTY
+  verweist der Wizard klar auf `--non-interactive`.
+- **`gum spin` verschluckte die Installer-Ausgabe** — Fehler von `install.sh` waren
+  unsichtbar. Die Ausgabe wird jetzt protokolliert und bei Fehlschlag vollständig gezeigt.
+- `--target` ohne Wert crashte unter `set -u`; `clear` ohne `TERM` brach den Wizard ab;
+  `--target=<path>` wird jetzt akzeptiert.
+- Multi-Client: duplizierte Arg-Verarbeitung zusammengeführt (`build_install_args <target>`).
+- Post-Install-Hints: `.env.playwright-secrets` ist QA-home-relativ (nicht `~/.`), neuer
+  Shadow-Mode-Hinweis vor dem ersten `/test-ticket`.
+
 ## [0.33.0] — 2026-12-09
 
 Theme: **"QA Knowledge Graph — derived, not magic"** — ein selbstgebauter

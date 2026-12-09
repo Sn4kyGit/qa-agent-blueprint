@@ -1,0 +1,59 @@
+{
+  "name": "qa-agent-blueprint",
+  "version": "0.33.0",
+  "description": "Outer QA harness for coding agents — ticket-driven QA Manager + Tester for Claude Code and opencode: JIRA ticket in → tested ticket out, mandatory evidence, adversarial verdict court, learning loop.",
+  "keywords": [
+    "claude-code",
+    "opencode",
+    "qa",
+    "testing",
+    "test-automation",
+    "jira",
+    "playwright",
+    "agent",
+    "harness"
+  ],
+  "license": "Apache-2.0",
+  "author": "Sn4kyGit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sn4kyGit/qa-agent-blueprint.git"
+  },
+  "homepage": "https://github.com/Sn4kyGit/qa-agent-blueprint#readme",
+  "bin": {
+    "qa-blueprint": "bin/qa-blueprint.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "bash .claude/hooks/tests/install-wizard-fixtures.sh && bash .claude/hooks/tests/npx-installer-fixtures.sh"
+  },
+  "files": [
+    "bin/",
+    "install.sh",
+    "install-wizard.sh",
+    "install/",
+    ".claude-plugin/",
+    ".claude/",
+    ".agents/",
+    ".mcp.json",
+    ".gitignore",
+    ".claudeignore",
+    "opencode/",
+    "docs/",
+    "memory/",
+    "projects/_template/",
+    "projects/EXAMPLE/",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "NOTICE"
+  ]
+}

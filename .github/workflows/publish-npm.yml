@@ -1,0 +1,47 @@
+name: publish-npm
+
+# Publishes the qa-agent-blueprint npm package (the npx installer payload) when
+# a release tag is pushed. The tag name is the single source of truth and must
+# match .claude-plugin/plugin.json, .claude-plugin/marketplace.json AND
+# package.json — verified here before publishing (manifest-conventions.sh
+# catches drift earlier, in the fixture battery).
+
+on:
+  push:
+    tags:
+      - "qa-agent-blueprint--v*"
+  workflow_dispatch: # manual re-publish of the current package.json version
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify version agreement
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG="${GITHUB_REF_NAME#qa-agent-blueprint--v}"
+          PLUGIN=$(python3 -c "import json;print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          PKG=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
+          if [ "$TAG" != "$PLUGIN" ] || [ "$TAG" != "$PKG" ]; then
+            echo "version mismatch: tag=$TAG plugin.json=$PLUGIN package.json=$PKG" >&2
+            exit 1
+          fi
+
+      - name: Fixture battery (installer surface)
+        run: |
+          bash .claude/hooks/tests/install-wizard-fixtures.sh
+          bash .claude/hooks/tests/npx-installer-fixtures.sh
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
