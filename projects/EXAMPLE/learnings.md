@@ -21,6 +21,8 @@ learning belongs up here instead.
 - Solution: assert with `expect.poll(..., { timeout: 30000 })` rather than a single
   immediate check. Started as a storefront learning; the second sighting was in a
   different product, which is exactly the signal to move it up to project level.
+- Promoted: .claude/rules/testing/polling-assertions.md
+- Promoted: projects/EXAMPLE/PROJECT.md#background-job-assertions
 
 <!-- Two entries that used to sit here (storefront page cache, voucher paste
      handling) moved to products/STOREFRONT/learnings.md when the product layer was

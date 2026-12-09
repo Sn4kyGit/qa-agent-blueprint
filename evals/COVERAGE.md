@@ -27,6 +27,9 @@ only enforcement once a fixture proves it".
 | Ticket prefix routes to `projects/<KEY>/`; unknown prefix → onboard or ask, never guess | case: `routing-*` (implied setup) |
 | Product routing: clean match routes without asking; only that product's files read | case: `routing-component` |
 | Conflicting product matches → ask; the routing table is a count lookup, not a ranking, and position never breaks ties | case: `routing-ambiguous` |
+| **Graph provenance**: every learning edge traces to its source field (`Promoted:`, `Evidence:`, flow-map `source:`, `graduated` comments) and carries `origin: EXTRACTED|INFERRED`, `valid_from`/`valid_to`, `basis` — no opaque edges | fixture: `qa-graph-fixtures.sh` (edge mapping table, legacy graduated, basis field) |
+| **Graph derived artifact**: `memory/graph.json` + `memory/GRAPH.md` are regenerated, never merged; two builds over an unchanged corpus are byte-identical; atomic write (temp + rename); unparseable input counted not crashed | fixture: `qa-graph-fixtures.sh` (determinism, atomic write, skipped entries) |
+| **Graph client isolation**: one graph per QA home (walk-up resolution); graphs never merged across client boundaries; no `merge-graphs` in v1; scope enforced by `projects/<KEY>/` layout | fixture: `qa-graph-fixtures.sh` (multi-project fixture only builds one graph per home) |
 | Project without products: no glob, no product fields, no `"product": null` | case: `routing-absent` |
 | `docs/rules/` files are read when their topic comes up | case: `rule-reachability` |
 | FAIL → `failure-analysis` before any bug is filed | case: `failure-outdated` + `failure-undocumented-change` |

@@ -53,6 +53,13 @@ Read this when running a Groom batch or a Promote pass. The capture flow
    and resolve it before promotion or retirement.
 4. Clear only graduated, deduped, or confirmed-rejected entries out of
    `_inbox.md`. Unresolved and contradictory entries stay.
+5. **Rebuild the derived knowledge graph** after the grooming batch completes:
+   ```bash
+   python3 .claude/scripts/qa-graph.py build --root .
+   ```
+   This updates `memory/graph.json` and `memory/GRAPH.md` with the latest
+   learnings, promotions, and flow-map changes. The graph is a build artifact —
+   never hand-edited, always regenerated.
 
 ## Promote (gate: verified seen ≥ 2 + human approval for sensitive targets)
 
@@ -136,6 +143,12 @@ you is paid for on every other task and buys nothing there.
 4. After changing `PROJECT.md` or `PRODUCT.md`, regenerate the affected
    `.agents/qa-project-context/<KEY>[/<PRODUCT>].md` bridge and its `source_sha`
    through the normal generator; never edit the generated projection by hand.
+5. **Rebuild the derived knowledge graph** after promotions are applied:
+   ```bash
+   python3 .claude/scripts/qa-graph.py build --root .
+   ```
+   This updates `memory/graph.json` and `memory/GRAPH.md` with the latest
+   promotions and any flow-map changes.
 
 `PROJECT.md` and `PRODUCT.md` carry only stable configuration and frequently
 needed gotchas. Rare, keyword-searchable knowledge stays in the scoped

@@ -15,6 +15,15 @@ product each sighting came from; delete what no longer holds.
 - Solution: always flush the page cache post-deploy and verify `/api/version` before
   testing. Promoted into the project's deploy runbook; all three sightings were in
   the storefront, so the learning itself lives here rather than one level up.
+- Promoted: projects/EXAMPLE/PROJECT.md#stage-deploy-runbook
+
+### 2026-09-15 — Checkout submit button selector flakiness (seen: 2 — STOREFRONT)
+- Problem: `TC-CHK-012` intermittently clicked a hidden submit button in the
+  checkout flow because `#submit-btn` was not unique.
+- Cause: marketing embeds a second submit button in a shared template; id collision.
+- Solution: scope selector to the visible form via `form[data-testid="checkout"] >> role=button[name="Place order"]`.
+- Promoted: .claude/rules/testing/selector-uniqueness.md
+- Promoted: projects/EXAMPLE/products/STOREFRONT/flow-map.md#checkout-flow
 
 ### 2026-08-15 — Voucher field rejects paste events (seen: 1 — STOREFRONT)
 - Problem: applying voucher codes via Playwright `fill()` sometimes resulted in an

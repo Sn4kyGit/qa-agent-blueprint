@@ -54,6 +54,25 @@ Only a genuinely new, non-rejected learning goes into
 - Attribution: <helped | hurt | no observed effect | confounded — what the working solution did where it was applied>
 ```
 
+### Promoted: provenance line (for the derived knowledge graph)
+
+When a learning is promoted (after the verified `seen: 2` gate + human approval
+where required), append one `Promoted:` line per target at the end of the entry
+block in the learning file:
+
+```
+Promoted: <repo-relative-path>[#<heading-anchor>]
+```
+
+- The target file may carry an optional HTML back-reference comment
+  (`<!-- from: learning L-… -->`) — nice-to-have, not required.
+- Legacy `<!-- graduated DATE: … -->` comments remain valid as the lowest
+  provenance form.
+- Learning IDs are **derived at build time**, never stored in the file:
+  `L-` + sha256(`date|ticket-or-context|normalized-problem-line`)[:10].
+  Whitespace/punctuation edits must not change the ID; an edited problem line
+  does (that is a different finding).
+
 The `Pattern` line is one word and pays off twice: it gives capture and
 grooming a dedupe axis (same pattern + overlapping keywords = duplicate
 candidate), and it pre-routes the entry — a `user-correction` always gets the
@@ -140,3 +159,11 @@ sighting verification, and conflict handling: `docs/rules/core/retro-learn.md`
   projection by hand.
 - If a listed `INDEX.md` entry is empty or stale, fix or remove it — entries are
   promises, not decoration.
+- **Rebuild the derived knowledge graph** after any grooming batch or promotion
+  pass that modified the corpus:
+  ```bash
+  python3 .claude/scripts/qa-graph.py build --root .
+  ```
+  This keeps `memory/graph.json` and `memory/GRAPH.md` in sync with the latest
+  learnings, promotions, and flow-map changes. The graph is a build artifact —
+  never hand-edited, always regenerated.

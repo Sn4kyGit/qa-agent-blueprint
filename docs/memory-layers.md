@@ -75,6 +75,15 @@ it carries real costs:
 Nothing is lost by waiting: the corpus is plain text in Git, so any memory server
 can ingest it later.
 
+## Derived knowledge graph (planned, level 1 stays authoritative)
+
+A deterministic graph derived from the level-1 corpus (nodes/edges with provenance
+tags, `memory/graph.json` + `memory/GRAPH.md`) is planned as a **query and gaps
+layer** over the promotion pipeline — not a fourth memory layer and not a memory
+server. It knows only what was captured or promoted, adds no MCP server, and is
+rebuilt from the markdown instead of merged. Decision, market check (graphify,
+basic-memory, Graphiti, mem0, cognee), and rollout: `docs/memory-graph-plan-2026-12-09.md`.
+
 ## When to revisit this decision
 
 | Situation | Recommendation |

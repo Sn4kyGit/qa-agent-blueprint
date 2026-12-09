@@ -99,6 +99,7 @@ Filled-in examples: `projects/EXAMPLE/qa-project-context.md` (project scope) and
 | `docs/retention-leases-rollup-plan.md` | Design + decision log: evidence retention (0.23.0, implemented), epic/release rollup and stage coordination (planned) |
 | `docs/model-lane-qualification.md` | Cross-model honesty eval + example consumer lane picks (apply via `/model-setup`; the blueprint pins nothing) |
 | `docs/memory-layers.md` | Repo learnings vs auto memory; why no memory server is wired in |
+| `docs/memory-graph-plan-2026-12-09.md` | Decision + phasing: self-built derived knowledge graph (Phase 1, with stolen design ideas) + hosted RAG (Phase 2); market check incl. graphify, basic-memory, Graphiti, mem0, cognee, Obsidian |
 | `docs/runbooks/stage-deploy-general.md` | Generic stage-deploy runbook scaffold |
 
 ## Usage rules

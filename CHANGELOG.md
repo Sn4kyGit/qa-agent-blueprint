@@ -8,6 +8,47 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [0.33.0] — 2026-12-09
+
+Theme: **"QA Knowledge Graph — derived, not magic"** — ein selbstgebauter
+Wissensgraph aus dem bestehenden Markdown-Corpus (`memory/`, `projects/`),
+kein externes Produkt, kein MCP-Server, keine LLM-Kosten.
+
+### Added
+- **`Promoted:` Provenance Line** im Capture-Format (retro-learn, _inbox.md):
+  jede Promotion schreibt `Promoted: <pfad>[#anchor]` in die Learning-Datei —
+  Legacy `<!-- graduated -->` Kommentare bleiben gültig.
+- **Stabile Learning IDs** (build-time, nie in Datei): `L-` + SHA256
+  (`date|ticket|normalized-problem`)[:10] — Whitespace/Punctuation-Edits
+  ändern die ID nicht, Problem-Line-Edits schon (neues Finding).
+- **`qa-graph.py` CLI** (`.claude/scripts/`) mit 5 Commands:
+  - `build` → `memory/graph.json` + `memory/GRAPH.md` (Mermaid, deterministisch,
+    atomic write: temp + rename, byte-identische Builds)
+  - `query` — Subgraph + Kontext-Paragraph (basic-memory Shape)
+  - `path` — Provenance-Kette Ticket → Run → Learning → Rule
+  - `affected` — Reverse-Lookup: was retesten, wenn Flow X sich ändert
+  - `gaps` — Quality-Metriken: Flows unconfirmed > 90d, Inbox seen≥2 unpromoted,
+    Selectors expired but referenced
+- **6 Fixtures** (`.claude/hooks/tests/qa-graph-fixtures.sh`): golden corpus,
+  promoted+graduated, ID-Stabilität, Determinismus+atomic, dangling refs,
+  exit-codes 0/1/2/3 — alle grün.
+- **Integration in Skills**:
+  - `/retro-learn`: Groom- & Promote-Schritt rebuilden den Graphen
+  - `/qa-report`: Step 2 ruft `gaps` auf — 4. Spalte "Graph gaps"
+  - Session-Start Hook: ein-sätziger Hint bei Graph-Gaps
+    (`Knowledge graph: 7 gap(s) — run qa-graph.py gaps...`),
+    token-diszipliniert, still auf Fresh-Installs
+- **3 neue Normen in `evals/COVERAGE.md`** (fixture-gedeckt):
+  `graph-provenance`, `graph-derived-artifact`, `graph-client-isolation`
+
+### Changed
+- Real-Corpus Scan deckt 4 unbestätigte Flows (>90d) und 3 Inbox-Learnings
+  (seen≥2, unpromoted) auf — actionable Grooming-Signale.
+
+### Fixed
+- Product-Key-Extraktion aus PROJECT.md nutzt jetzt Backtick-Spalte
+  (`| \`STOREFRONT\` |`), keine Tabellen-Header mehr falsch gelesen.
+
 ## [0.32.0] — 2026-12-09
 
 Theme: **"Complete the given set"** — a multi-ticket request is one assignment,

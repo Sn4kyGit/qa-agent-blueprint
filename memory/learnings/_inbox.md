@@ -25,6 +25,23 @@ the command.
 - Attribution: <helped | hurt | no observed effect | confounded — what the working solution did where it was applied>
 ```
 
+### Promoted: provenance line (added at promotion time)
+
+After a learning passes the verified `seen: 2` gate and any required human
+approval, append one `Promoted:` line per target at the end of the entry block
+in the destination learnings file:
+
+```
+Promoted: <repo-relative-path>[#<heading-anchor>]
+```
+
+- The target file may carry an optional HTML back-reference comment
+  (`<!-- from: learning L-… -->`) — nice-to-have, not required.
+- Legacy `<!-- graduated DATE: … -->` comments remain valid as the lowest
+  provenance form.
+- Learning IDs are **derived at build time**, never stored in the file:
+  `L-` + sha256(`date|ticket-or-context|normalized-problem-line`)[:10].
+
 Scope rides along in the header — no extra field. Whether a learning ends up
 project-wide or product-specific is decided at groom time, not capture time.
 The `Pattern` line gives grooming its dedupe axis (same pattern + overlapping

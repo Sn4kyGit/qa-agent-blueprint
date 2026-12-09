@@ -438,6 +438,38 @@ print(" ".join(flags))
 PY
 }
 
+# Knowledge graph hint: one sentence about graph freshness, only when graph exists
+# and has gaps — token-disciplined, never on fresh installs.
+graph_hint() {
+  local graph="$CWD/memory/graph.json"
+  [ -f "$graph" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  python3 - "$graph" <<'PY' 2>/dev/null
+import json, sys, datetime
+try:
+    data = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(0)
+# Count flows unconfirmed > 90 days and inbox entries seen>=2 never promoted
+older_than = 90
+cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=older_than)
+gaps = 0
+for node in data.get("nodes", []):
+    if node.get("type") == "flow":
+        has_verified = any(e for e in data.get("edges", [])
+                           if e["from"] == node["id"] and e["relation"] == "verified_in")
+        if not has_verified:
+            gaps += 1
+    elif node.get("type") == "learning" and node.get("attrs", {}).get("seen", 0) >= 2:
+        has_promoted = any(e for e in data.get("edges", [])
+                           if e["from"] == node["id"] and e["relation"] == "promoted_to")
+        if not has_promoted:
+            gaps += 1
+if gaps:
+    print(f"  Knowledge graph: {gaps} gap(s) — run qa-graph.py gaps to see unconfirmed flows and unpromoted learnings.")
+PY
+}
+
 # The two most likely day-one failures are not detectable from here (liveness),
 # so turn the configured-state scan into a concrete hint instead of pretending to
 # know more: this is only printed while no project has been onboarded yet.
@@ -600,7 +632,7 @@ $(list_projects)
 - Read memory/INDEX.md before anything else; then only the active project's
   PROJECT.md, with targeted keyword lookups in learnings.md. No full-repo scans.
 - Lost? The qa-help skill lists every command (in plugin mode:
-  /qa-agent-blueprint:qa-help) — plain language works too.$(mcp_hint)$(inbox_status)$(retention_status)$(lease_status)$(secrets_status)$(secrets_keys_line)$(jira_pat_resolve)$AUTO_SECRETS$BROWSER_SEED_NOTE$(browser_console_status)$(update_notice)"
+  /qa-agent-blueprint:qa-help) — plain language works too.$(mcp_hint)$(inbox_status)$(retention_status)$(lease_status)$(secrets_status)$(secrets_keys_line)$(jira_pat_resolve)$AUTO_SECRETS$BROWSER_SEED_NOTE$(browser_console_status)$(update_notice)$(graph_hint)"
 
 if [ "$PLUGIN_BOOTSTRAP" -eq 1 ]; then
   # The router is the plugin's own CLAUDE.md, injected VERBATIM. If the file is

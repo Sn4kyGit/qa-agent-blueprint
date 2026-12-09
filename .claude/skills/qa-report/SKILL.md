@@ -21,14 +21,26 @@ that is already there.
    # --json            machine-readable, for a dashboard or a pipeline
    ```
 
-2. Read the output and **interpret it against the project's own gates** — the
+2. **Run the knowledge graph gaps check** (derived from learnings corpus):
+
+   ```bash
+   python3 .claude/scripts/qa-graph.py gaps --root . --older-than 90
+   # --json            machine-readable, for a dashboard or a pipeline
+   ```
+
+   This surfaces:
+   - Flows unconfirmed > 90 days (no recent `verified_in` evidence)
+   - Inbox entries seen ≥ 2 never promoted (stuck at `seen: 2` without `Promoted:`)
+   - Selectors expired but still referenced
+
+3. Read the output and **interpret it against the project's own gates** — the
    defaults in `.claude/rules/core/qa-principles.md` are overridden per project in
    `PROJECT.md` → "Pipelines / quality gates", and a product may tighten them
    further. A pass rate of 88 % is a breach in a project that declared ≥ 90 % and
    fine in one that declared ≥ 80 %. Never report a number without the gate it is
    measured against.
 
-3. Turn the two blueprint-specific columns into actions, because they are the ones
+4. Turn the three blueprint-specific columns into actions, because they are the ones
    nobody else will read:
    - **Routing needed a human** — every `user`, `default` or `secondary` resolution
      is a missing component/label row in the project's registry. Propose the rows;
@@ -42,6 +54,9 @@ that is already there.
      `learnings` means the evidence gate did not fire. That is an enforcement gap, not a
      reporting detail: check that the gate is wired in this repo before trusting any
      other number in the report.
+   - **Graph gaps** — flows unconfirmed > 90 days and learnings stuck at `seen: 2`
+     without promotion are actionable grooming signals. Report counts and ages;
+     trigger a `/retro-learn` grooming pass if counts are non-zero.
 
 4. Deliver it where the audience is. A QA lead does not read ticket comments:
    - a **published page** for the team (offer it — the report is Markdown already),
