@@ -47,8 +47,12 @@ flag-driven one produce the same result.
 > `install-wizard.sh` (and `npx qa-agent-blueprint@latest setup`) is the TUI
 > wizard on top of this engine: the same decisions plus multi-client setup and
 > — for `integrate` installs — a skill profile, ending by passing exactly these
-> flags to `install.sh`. The embedded prompt described here is the legacy TTY
-> fallback.
+> flags to `install.sh`. Extras: prerequisite preflight with selection-time
+> hints, target state detection (an existing install offers update/uninstall/
+> abort instead of a blind re-install — re-running is an update/repair),
+> `--quick`/`--project <key[,key]>` for preset runs, an optional dry-run
+> preview before writing, and a post-install checklist. The embedded prompt
+> described here is the legacy TTY fallback.
 
 What it asks, with its defaults:
 

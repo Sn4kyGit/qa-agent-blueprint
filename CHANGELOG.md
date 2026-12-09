@@ -8,6 +8,31 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [Unreleased]
+
+### Added
+- **Wizard-UX (Runde 1 der Wizard-Optimierung)**:
+  - **Preflight** — Voraussetzungen (node, git, python3, …) mit kontextbezogenen
+    Hinweisen zur Auswahlzeit (z.B. „opencode CLI fehlt" beim Harness-Schritt,
+    `uv`-Hinweis bei JIRA Data Center).
+  - **Zustands-Erkennung** — ist im Ziel bereits installiert, fragt der Wizard
+    „Update/Reparieren · Deinstallieren · Abbrechen" statt blind neu zu
+    installieren; Moduskonflikte warnen vor doppelter Skill-Registrierung.
+    Non-interactive läuft als Update/Reparatur mit Warnung.
+  - **`--quick` + `--project <key[,key]>`** — Preset-Lauf
+    (Plugin/Cloud/Headless) mit einer einzigen Bestätigung; mit `--project`
+    entfällt auch die Key-Abfrage.
+  - **Dry-Run-Vorschau** — optional direkt im Wizard vor der Bestätigung
+    (`install.sh --dry-run`).
+  - **Nach-Install-Check** — grün/rot-Checkliste (.qa-home, Surface,
+    Plugin-Key) plus Verweis auf `qa-blueprint doctor`.
+
+### Changed
+- Model-Lanes werden nur noch bei opencode/shared abgefragt — bei
+  Plugin/Integrate gibt es nichts zu schreiben, der Schritt entfällt.
+- Schritt-Nummerierung dynamisch (keine feste „x/6"-Logik mehr bei bedingten
+  Steps).
+
 ## [0.34.1] — 2026-12-09
 
 ### Changed

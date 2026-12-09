@@ -215,8 +215,14 @@ local directory. Pin a version
 
 The wizard asks one question at a time: harness (Claude Code plugin / opencode /
 hybrid-shared / integrate), projects & clients (separate QA-homes for multi-client),
-JIRA (Cloud OAuth / Data Center PAT), browser mode, optional model lanes and skill
-profile. For automation, skip the TUI and make every choice explicit:
+JIRA (Cloud OAuth / Data Center PAT), browser mode, optional model lanes (opencode/
+shared only) and skill profile (integrate only). It preflights prerequisites with
+context-aware hints, offers update/uninstall/abort when the target already contains
+an install (never a blind re-install), shows an optional dry-run preview before
+writing and ends with a post-install checklist. Short on time? `setup --quick` runs
+a preset (plugin/cloud/headless) with a single confirmation — `--project SHOP`
+skips the key question too. For automation, skip the TUI and make every choice
+explicit:
 
 ```bash
 npx qa-agent-blueprint@latest install --mode plugin --jira cloud --browser headless --yes

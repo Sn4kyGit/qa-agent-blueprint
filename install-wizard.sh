@@ -10,12 +10,22 @@
 #   2. Project/Client setup (single or multi-client with separate memory)
 #   3. JIRA configuration (Cloud / Data Center)
 #   4. Browser mode (headless / headful)
-#   5. Model lanes (optional; required for opencode/shared when set to "now")
-#   6. Skill profile (optional; integrate mode only — other modes install all skills)
+#   5. Model lanes (opencode/shared only — other modes skip the question)
+#   6. Skill profile (integrate only — other modes install all 37 skills)
+#
+# Extras:
+#   - preflight: prerequisite checks with context-aware hints at selection time
+#   - state detection: an existing install in the target offers
+#     update/repair, uninstall or abort — never a blind re-install
+#   - --quick: preset run (plugin/cloud/headless, one project) — only the
+#     project key and the final confirmation are asked
+#   - optional dry-run preview before anything is written
+#   - post-install doctor checklist after the install
 #
 # Then executes the install with a clean summary.
 #
-# Usage: ./install-wizard.sh [--target <path>] [--non-interactive]
+# Usage: ./install-wizard.sh [--target <path>] [--quick] [--project <key[,key]>]
+#                           [--non-interactive]
 #
 
 set -euo pipefail
@@ -195,6 +205,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BLUEPRINT_ROOT="$SCRIPT_DIR"
 TARGET_DIR="$PWD"
 NON_INTERACTIVE=0
+QUICK=0
+PROJECT_ARG=""
+STEP_NO=0
 
 # Wizard answers. Environment values are honoured (required for
 # --non-interactive) and overwritten by the interactive steps. PROJECT_NAMES
@@ -215,6 +228,11 @@ SKILL_PROFILE="${SKILL_PROFILE:-}"        # full | standard | minimal | custom (
 CUSTOM_SKILLS_EXCLUDE="${CUSTOM_SKILLS_EXCLUDE:-}"
 PROJECT_NAME_ANSWER=""
 
+# Target state detection (filled by detect_target_state)
+STATE_FOUND=0
+STATE_MODE=""       # plugin | opencode | shared | integrate | (empty = unknown)
+STATE_LABELS=""
+
 # ═══════════════════════════════════════════════════════════════════════
 # HELPERS
 # ═══════════════════════════════════════════════════════════════════════
@@ -228,11 +246,9 @@ print_header() {
 }
 
 print_step() {
-  local step="$1"
-  local total="$2"
-  local title="$3"
+  STEP_NO=$((STEP_NO + 1))
   gum_style --foreground 240 -- "────────────────────────────────────────"
-  gum_style --foreground 39 -- "Step $step/$total: $title"
+  gum_style --foreground 39 -- "Schritt $STEP_NO: $1"
   echo
 }
 
@@ -279,11 +295,130 @@ ask_project_name() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════
+# PREFLIGHT & STATE DETECTION
+# ═══════════════════════════════════════════════════════════════════════
+
+check_cmd() {
+  local cmd="$1" hint="$2"
+  if command -v "$cmd" >/dev/null 2>&1; then
+    print_success "$cmd verfügbar"
+  else
+    print_warning "$cmd fehlt — $hint"
+  fi
+}
+
+# Advisory prerequisite report (install.sh enforces; this gives early feedback).
+preflight() {
+  print_section "Preflight"
+  check_cmd node "Node.js ≥ 18 installieren (brew install node)"
+  check_cmd git "wird für Plugin-Updates/Markets benötigt (brew install git)"
+  check_cmd python3 "install.sh braucht python3 für Template-Merges"
+  check_cmd jq "nur kosmetisch (Versionslabel im Wizard)"
+  command -v gum >/dev/null 2>&1 || print_info "gum fehlt — schlichte Menüs statt TUI (voll funktionsfähig)"
+  echo
+}
+
+# Fills STATE_FOUND / STATE_MODE / STATE_LABELS from the target directory.
+detect_target_state() {
+  STATE_FOUND=0
+  STATE_MODE=""
+  STATE_LABELS=""
+  local has_qa=0 has_opencode=0 has_plugin=0 has_integrate=0
+
+  [ -f "$TARGET_DIR/.qa-home" ] && has_qa=1
+  [ -d "$TARGET_DIR/.opencode" ] && has_opencode=1
+  if [ -f "$TARGET_DIR/.claude/settings.json" ] && \
+     grep -q '"qa-agent-blueprint@qa-agent-blueprint-marketplace"[[:space:]]*:[[:space:]]*true' "$TARGET_DIR/.claude/settings.json" 2>/dev/null; then
+    has_plugin=1
+  fi
+  if [ -d "$TARGET_DIR/.claude/skills" ] && [ ! -L "$TARGET_DIR/.claude" ]; then
+    has_integrate=1
+  fi
+
+  if [ "$has_plugin" -eq 1 ] && [ "$has_opencode" -eq 1 ]; then STATE_MODE="shared"
+  elif [ "$has_plugin" -eq 1 ]; then STATE_MODE="plugin"
+  elif [ "$has_opencode" -eq 1 ]; then STATE_MODE="opencode"
+  elif [ "$has_integrate" -eq 1 ]; then STATE_MODE="integrate"
+  fi
+
+  [ "$has_qa" -eq 1 ] && STATE_LABELS="$STATE_LABELS, QA-Home (.qa-home)"
+  [ "$has_opencode" -eq 1 ] && STATE_LABELS="$STATE_LABELS, opencode-Surface (.opencode)"
+  [ "$has_plugin" -eq 1 ] && STATE_LABELS="$STATE_LABELS, Plugin aktiv (settings.json)"
+  [ "$has_integrate" -eq 1 ] && STATE_LABELS="$STATE_LABELS, integrierte Dateien (.claude/skills)"
+
+  if [ -n "$STATE_LABELS" ]; then
+    STATE_FOUND=1
+    STATE_LABELS="${STATE_LABELS#, }"
+  fi
+}
+
+# Interactive decision for an existing install: never reinstall blindly.
+step_existing() {
+  print_step "Bestehende Installation erkannt"
+  print_warning "In $TARGET_DIR ist bereits installiert: $STATE_LABELS"
+  [ -n "$STATE_MODE" ] && print_info "Erkannter Modus: $STATE_MODE"
+  echo
+
+  local choice
+  choice=$(gum_choose "Was möchtest du tun?" \
+    "🔄  Update / Reparieren — Wizard läuft weiter, die Installation wird aktualisiert (idempotent)" \
+    "🗑  Deinstallieren      — bestehende Installation entfernen" \
+    "✖  Abbrechen           — nichts ändern")
+
+  case "$choice" in
+    *Update*) print_info "Update-Modus — bestehende Dateien werden respektiert (SKIPPED/identisch)." ;;
+    *Deinstallieren*)
+      if [ "$STATE_MODE" = "plugin" ] || [ -z "$STATE_MODE" ]; then
+        print_info "Plugin-Deinstallation:"
+        print_info "  claude plugin uninstall qa-agent-blueprint"
+        print_info "  claude plugin marketplace remove qa-agent-blueprint-marketplace"
+        if gum_confirm "Jetzt ausführen?"; then
+          command -v claude >/dev/null 2>&1 && {
+            claude plugin uninstall qa-agent-blueprint || true
+            claude plugin marketplace remove qa-agent-blueprint-marketplace || true
+          }
+        fi
+      else
+        gum_spin "Deinstalliere ($STATE_MODE)..." \
+          bash "$BLUEPRINT_ROOT/install.sh" --uninstall --mode "$STATE_MODE" --target "$TARGET_DIR" --yes
+      fi
+      print_success "Deinstallation abgeschlossen."
+      exit 0
+      ;;
+    *) print_warning "Abgebrochen."; exit 0 ;;
+  esac
+  echo
+}
+
+# Context-aware hints once the harness choice is known (advisory, not blocking).
+context_warnings() {
+  case "$HARNESS_MODE" in
+    plugin|shared)
+      command -v claude >/dev/null 2>&1 || \
+        print_warning "claude CLI fehlt — für '$HARNESS_MODE' nötig: npm install -g @anthropic-ai/claude-code"
+      ;;
+  esac
+  case "$HARNESS_MODE" in
+    opencode|shared)
+      command -v opencode >/dev/null 2>&1 || \
+        print_warning "opencode CLI fehlt — für '$HARNESS_MODE' nötig: npm install -g opencode-ai"
+      ;;
+  esac
+  if [ "$JIRA_KIND" = "datacenter" ] && ! command -v uv >/dev/null 2>&1; then
+    print_warning "uv fehlt — der Data-Center-JIRA-Connector braucht uvx (brew install uv)"
+  fi
+  if [ "$STATE_FOUND" -eq 1 ] && { [ "$STATE_MODE" = "shared" ] || [ "$STATE_MODE" = "opencode" ]; } && \
+     { [ "$HARNESS_MODE" = "plugin" ] || [ "$HARNESS_MODE" = "shared" ]; } && [ "$STATE_MODE" != "$HARNESS_MODE" ]; then
+    print_warning "Moduswechsel erkannt ($STATE_MODE → $HARNESS_MODE): bestehende Symlinks können zu doppelter Skill-Registrierung führen. Vorher ggf. deinstallieren."
+  fi
+}
+
+# ═══════════════════════════════════════════════════════════════════════
 # WIZARD STEPS
 # ═══════════════════════════════════════════════════════════════════════
 
 step_harness() {
-  print_step 1 6 "Harness auswählen"
+  print_step "Harness auswählen"
 
   gum_style --foreground 39 -- "Wie möchtest du das Blueprint nutzen?"
   echo
@@ -307,7 +442,7 @@ step_harness() {
 }
 
 step_projects() {
-  print_step 2 6 "Projekt / Client Setup"
+  print_step "Projekt / Client Setup"
 
   if [ "$HARNESS_MODE" = "plugin" ]; then
     print_info "Im Plugin-Modus liegt das QA-Home im Target-Repo."
@@ -348,7 +483,7 @@ step_projects() {
 }
 
 step_jira() {
-  print_step 3 6 "JIRA Konfiguration"
+  print_step "JIRA Konfiguration"
 
   local choice
   choice=$(gum_choose "Wo läuft euer JIRA?" \
@@ -379,7 +514,7 @@ step_jira() {
 }
 
 step_browser() {
-  print_step 4 6 "Browser Modus"
+  print_step "Browser Modus"
 
   local choice
   choice=$(gum_choose "Soll der Browser sichtbar sein?" \
@@ -396,13 +531,16 @@ step_browser() {
 }
 
 step_models() {
-  print_step 5 6 "Model Lanes (optional)"
-
-  if [ "$HARNESS_MODE" = "opencode" ] || [ "$HARNESS_MODE" = "shared" ]; then
-    print_info "Für Opencode werden die Modelle in opencode.json gespeichert (cheap/standard/deep)."
-  else
-    print_info "Unter Claude Code / Integrate: Haiku/Sonnet/Opus Mapping wird erklärt, keine Datei geschrieben."
+  # Only opencode/shared write model config — asking elsewhere is noise.
+  if [ "$HARNESS_MODE" != "opencode" ] && [ "$HARNESS_MODE" != "shared" ]; then
+    MODEL_SETUP="skip"
+    print_info "Model-Lanes: bei Claude Code / Integrate wird nur das Haiku/Sonnet/Opus-Mapping erklärt, nichts geschrieben — Schritt übersprungen."
+    echo
+    return 0
   fi
+
+  print_step "Model Lanes (optional)"
+  print_info "Für Opencode werden die Modelle in opencode.json gespeichert (cheap/standard/deep)."
 
   if ! gum_confirm "Model-Lanes für cheap/standard/deep jetzt konfigurieren?"; then
     MODEL_SETUP="skip"
@@ -411,25 +549,20 @@ step_models() {
     return 0
   fi
 
-  if [ "$HARNESS_MODE" = "opencode" ] || [ "$HARNESS_MODE" = "shared" ]; then
-    echo
-    local cheap="" standard="" deep=""
-    cheap="$(gum_input "Cheap Lane (z.B. anthropic/claude-3-5-haiku):" "")"
-    standard="$(gum_input "Standard Lane (z.B. anthropic/claude-3-5-sonnet):" "")"
-    deep="$(gum_input "Deep Lane (z.B. anthropic/claude-3-5-opus):" "")"
+  local cheap="" standard="" deep=""
+  cheap="$(gum_input "Cheap Lane (z.B. anthropic/claude-3-5-haiku):" "")"
+  standard="$(gum_input "Standard Lane (z.B. anthropic/claude-3-5-sonnet):" "")"
+  deep="$(gum_input "Deep Lane (z.B. anthropic/claude-3-5-opus):" "")"
 
-    if [ -z "$cheap" ] || [ -z "$standard" ] || [ -z "$deep" ]; then
-      MODEL_SETUP="skip"
-      MODEL_CHEAP=""; MODEL_STANDARD=""; MODEL_DEEP=""
-      print_warning "Nicht alle drei Lanes gesetzt — Model-Setup wird übersprungen (kein Override, deine ~/.opencode Wahl gilt)."
-    else
-      MODEL_SETUP="now"
-      MODEL_CHEAP="$cheap"
-      MODEL_STANDARD="$standard"
-      MODEL_DEEP="$deep"
-    fi
+  if [ -z "$cheap" ] || [ -z "$standard" ] || [ -z "$deep" ]; then
+    MODEL_SETUP="skip"
+    MODEL_CHEAP=""; MODEL_STANDARD=""; MODEL_DEEP=""
+    print_warning "Nicht alle drei Lanes gesetzt — Model-Setup wird übersprungen (kein Override, deine ~/.opencode Wahl gilt)."
   else
     MODEL_SETUP="now"
+    MODEL_CHEAP="$cheap"
+    MODEL_STANDARD="$standard"
+    MODEL_DEEP="$deep"
   fi
 
   print_success "Model-Setup: $MODEL_SETUP"
@@ -437,7 +570,7 @@ step_models() {
 }
 
 step_skills() {
-  print_step 6 6 "Skill Profil (optional)"
+  print_step "Skill Profil (optional)"
 
   # Skill profiles filter what gets COPIED — that is integrate mode only.
   # plugin/opencode/shared ship or link all skills (v1), so asking here would
@@ -579,6 +712,63 @@ confirm_install() {
   gum_confirm "Installation so ausführen?"
 }
 
+# Optional dry-run preview: show what would be written before confirming.
+preview_changes() {
+  if [ "$NON_INTERACTIVE" -eq 1 ] || [ "$QUICK" -eq 1 ]; then
+    return 0
+  fi
+  if ! gum_confirm "Vorschau der Änderungen ansehen (dry-run)?"; then
+    return 0
+  fi
+  local preview_target
+  if [ "$PROJECT_COUNT" -gt 1 ] && [ "$HARNESS_MODE" != "plugin" ]; then
+    preview_target="$TARGET_DIR/qa-home-${PROJECT_NAMES[0]}"
+    mkdir -p "$preview_target"
+    print_info "Vorschau für den ersten Client: $preview_target"
+  else
+    preview_target="$TARGET_DIR"
+    print_info "Vorschau für: $preview_target"
+  fi
+  echo
+  local args=()
+  while IFS= read -r line; do
+    args+=("$line")
+  done < <(build_install_args "$preview_target")
+  bash "$BLUEPRINT_ROOT/install.sh" --dry-run "${args[@]}" || true
+  echo
+}
+
+# Green/red checklist right after the install (full check: qa-blueprint doctor).
+post_install_doctor() {
+  print_section "Nach-Install-Check"
+  local check_dir="$TARGET_DIR"
+  if [ "$PROJECT_COUNT" -gt 1 ] && [ "$HARNESS_MODE" != "plugin" ]; then
+    check_dir="$TARGET_DIR/qa-home-${PROJECT_NAMES[0]}"
+  fi
+  if [ -f "$check_dir/.qa-home" ]; then
+    print_success ".qa-home Marker gesetzt ($check_dir)"
+  else
+    print_warning ".qa-home Marker fehlt in $check_dir"
+  fi
+  if [ -d "$check_dir/.opencode" ] || [ -d "$check_dir/.claude" ]; then
+    print_success "Surface vorhanden (.opencode/.claude)"
+  else
+    print_warning "Keine Surface (.opencode/.claude) gefunden"
+  fi
+  case "$HARNESS_MODE" in
+    plugin|shared)
+      if [ -f "$check_dir/.claude/settings.json" ] && \
+         grep -q '"qa-agent-blueprint@qa-agent-blueprint-marketplace"[[:space:]]*:[[:space:]]*true' "$check_dir/.claude/settings.json" 2>/dev/null; then
+        print_success "Plugin in settings.json aktiv"
+      else
+        print_warning "Plugin-Key nicht in settings.json gefunden"
+      fi
+      ;;
+  esac
+  print_info "Voll-Check jederzeit: npx qa-agent-blueprint doctor --target $check_dir"
+  echo
+}
+
 # ═══════════════════════════════════════════════════════════════════════
 # EXECUTION
 # ═══════════════════════════════════════════════════════════════════════
@@ -711,14 +901,23 @@ EOF
 
 usage() {
   cat <<EOF
-Usage: ./install-wizard.sh [--target <path>] [--non-interactive]
+Usage: ./install-wizard.sh [--target <path>] [--quick] [--project <key[,key]>]
+                           [--non-interactive]
 
 Beautiful interactive installer for QA Agent Blueprint.
 
 Options:
   --target <path>        Target directory (default: current directory)
+  --quick                Preset run (plugin/cloud/headless, one project): only
+                         the project key and the final confirmation are asked
+  --project <key[,key]>  Project key(s); with --quick this skips the key question
   --non-interactive      Run without prompts (configure via environment variables)
   -h, --help             Show this help
+
+The interactive flow preflights prerequisites, detects an existing install in
+the target (update/uninstall/abort instead of a blind re-install), skips the
+model-lane question outside opencode/shared, offers a dry-run preview before
+writing, and ends with a post-install checklist.
 
 Environment variables for non-interactive mode:
   HARNESS_MODE=plugin|opencode|shared|integrate   (default: plugin)
@@ -740,6 +939,9 @@ parse_args() {
     case "$1" in
       --target) TARGET_DIR="${2:?--target needs a path}"; shift 2 ;;
       --target=*) TARGET_DIR="${1#*=}"; shift ;;
+      --quick) QUICK=1; shift ;;
+      --project) PROJECT_ARG="${2:?--project needs a key}"; shift 2 ;;
+      --project=*) PROJECT_ARG="${1#*=}"; shift ;;
       --non-interactive) NON_INTERACTIVE=1; shift ;;
       -h|--help)
         usage
@@ -752,6 +954,11 @@ parse_args() {
 
 main() {
   parse_args "$@"
+
+  if [ -n "$PROJECT_ARG" ]; then
+    PROJECT_NAMES_ENV="$PROJECT_ARG"
+  fi
+  detect_target_state
 
   if [ "$NON_INTERACTIVE" -eq 1 ]; then
     # Env values were preserved in the globals section; only fill gaps.
@@ -784,26 +991,55 @@ main() {
       print_warning "PROJECT_COUNT=$PROJECT_COUNT passt nicht zu ${#PROJECT_NAMES[@]} Namen in PROJECT_NAMES — es gelten die Namen."
     fi
     PROJECT_COUNT=${#PROJECT_NAMES[@]}
+
+    if [ "$STATE_FOUND" -eq 1 ]; then
+      print_warning "Bestehende Installation in $TARGET_DIR ($STATE_LABELS) — Update/Reparatur-Modus (idempotent)."
+    fi
   else
     if [ ! -t 0 ] || [ ! -t 1 ]; then
-      print_error "Kein interaktiver TTY. Für CI/CD: --non-interactive mit Env-Vars nutzen (siehe --help)."
+      print_error "Kein interaktiver TTY. Für CI/CD: --non-interactive nutzen (siehe --help)."
       exit 1
     fi
 
     print_header
+    preflight
 
-    step_harness
-    step_projects
-    step_jira
-    step_browser
-    step_models
-    step_skills
+    if [ "$STATE_FOUND" -eq 1 ]; then
+      step_existing
+    fi
+
+    if [ "$QUICK" -eq 1 ]; then
+      print_step "Schnell-Setup (Preset: Plugin + Cloud + Headless)"
+      HARNESS_MODE="${HARNESS_MODE:-plugin}"
+      JIRA_KIND="${JIRA_KIND:-cloud}"
+      BROWSER_MODE="${BROWSER_MODE:-headless}"
+      MODEL_SETUP="skip"
+      SKILL_PROFILE="full"
+      if [ -n "$PROJECT_NAMES_ENV" ]; then
+        IFS=',' read -ra PROJECT_NAMES <<< "$PROJECT_NAMES_ENV"
+      else
+        ask_project_name "Projekt-Key (JIRA Project Key, z.B. SHOP):"
+        PROJECT_NAMES=("$PROJECT_NAME_ANSWER")
+      fi
+      PROJECT_COUNT=${#PROJECT_NAMES[@]}
+      print_success "Preset: $HARNESS_MODE / $JIRA_KIND / $BROWSER_MODE — Projekte: ${PROJECT_NAMES[*]}"
+      echo
+    else
+      step_harness
+      step_projects
+      step_jira
+      step_browser
+      step_models
+      step_skills
+    fi
   fi
 
+  context_warnings
   validate_answers
 
   if [ "$NON_INTERACTIVE" -eq 0 ]; then
     show_summary
+    preview_changes
 
     if ! confirm_install; then
       print_warning "Abgebrochen."
@@ -812,6 +1048,7 @@ main() {
   fi
 
   run_install
+  post_install_doctor
   post_install_hints
 }
 

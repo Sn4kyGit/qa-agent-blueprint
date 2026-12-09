@@ -9,7 +9,9 @@
 #   - skill-profile gating (integrate only — plugin/opencode/shared get no dead flags)
 #   - gum fallback rendering (text, not flag values) and non-TTY refusal
 #   - spinner failure surfacing (install.sh output must be visible on error)
-#   - full interactive PTY run through the fallback UI (no gum)
+#   - full interactive PTY runs (fallback UI and gum TUI) incl. dry-run preview,
+#     skipped model step for plugin, and the post-install checklist
+#   - --quick preset run (exactly one question) and target state detection
 #
 # The gum-rendering path delegates 1:1 to the gum CLI inside thin wrappers; the
 # fallbacks and the install.sh argv contract are the regression surface here.
@@ -178,8 +180,8 @@ steps = [
     ("Wie viele Projekte", "1\n"),        # single project
     ("Projekt-Key", "SHOP\n"),            # JIRA project key
     ("Wo läuft euer JIRA", "1\n"),        # Atlassian Cloud
-    ("Soll der Browser", "2\n"),          # headless
-    ("Model-Lanes", "n\n"),               # skip model setup
+    ("Soll der Browser", "2\n"),          # headless (model step is skipped for plugin)
+    ("Vorschau", "y\n"),                  # dry-run preview — see what would change
     ("Installation so ausführen", "y\n"), # confirm
 ]
 
@@ -235,6 +237,9 @@ checks = [
     ("--mode plugin" in stub and "--jira cloud" in stub and "--browser headless" in stub
      and "--model-setup skip" in stub, "install.sh argv: %s" % stub.strip()),
     ("Skill-Profile greifen erst bei integrate" in text, "skill-profile honesty note shown"),
+    ("Model-Lanes" in text and "Schritt übersprungen" in text, "model step skipped for plugin"),
+    ("--dry-run" in stub, "dry-run preview ran install.sh --dry-run"),
+    ("Nach-Install-Check" in text, "post-install checklist shown"),
 ]
 bad = 0
 for good, label in checks:
@@ -270,7 +275,7 @@ steps = [
     ("Projekt-Key", "SHOP\r"),            # input
     ("Wo läuft euer JIRA", "\r"),         # first choice = Cloud
     ("Soll der Browser", "\x1b[B\r"),     # down + enter = headless
-    ("Model-Lanes", "n"),                 # confirm: no
+    ("Vorschau", "n"),                    # confirm: no preview
     ("Installation so ausführen", "y"),   # confirm: yes
 ]
 
@@ -341,6 +346,104 @@ PY
   fi
 else
   echo "ok    gum PTY run skipped (gum not installed)"
+fi
+
+# ── 11. --quick: preset run asks only the final confirmation ──
+if python3 - "$WIZ" "$ROOT" "$TARGET" "$WORK/11.log" <<'PY'
+import fcntl, os, pty, select, struct, sys, termios, time
+
+wiz, root, target, stub_log = sys.argv[1:5]
+open(stub_log, "w").close()
+
+env = os.environ.copy()
+env["STUB_LOG"] = stub_log
+env["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"  # no gum -> fallback UI
+env["TERM"] = "dumb"
+
+steps = [
+    ("Installation so ausführen", "y\n"),  # the ONLY question (key passed via --project)
+]
+
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(root)
+    os.execvpe("bash", ["bash", wiz, "--target", target, "--quick", "--project", "SHOP"], env)
+
+fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+
+out = b""
+sent = 0
+status = None
+deadline = time.time() + 30
+while time.time() < deadline:
+    r, _, _ = select.select([fd], [], [], 0.5)
+    if r:
+        try:
+            chunk = os.read(fd, 4096)
+        except OSError:
+            break
+        if not chunk:
+            break
+        out += chunk
+        if sent < len(steps) and steps[sent][0].encode() in out:
+            os.write(fd, steps[sent][1].encode())
+            sent += 1
+    done, st = os.waitpid(pid, os.WNOHANG)
+    if done:
+        status = st
+        break
+
+if status is None:
+    for _ in range(20):
+        done, st = os.waitpid(pid, os.WNOHANG)
+        if done:
+            status = st
+            break
+        time.sleep(0.1)
+
+if status is None:
+    os.kill(pid, 9)
+    os.waitpid(pid, 0)
+    print("FAIL  quick pty: wizard did not finish within 30s")
+    print("      sent %d/%d; output tail: %s" % (sent, len(steps), out[-400:].decode("utf-8", "replace")))
+    sys.exit(1)
+
+text = out.decode("utf-8", "replace")
+stub = open(stub_log).read()
+checks = [
+    (sent == 1, "exactly one question answered"),
+    (os.waitstatus_to_exitcode(status) == 0, "wizard exit 0"),
+    ("Harness wählen" not in text and "Vorschau" not in text, "no harness/preview questions in quick mode"),
+    ("--mode plugin" in stub and "--jira cloud" in stub and "--browser headless" in stub
+     and "--model-setup skip" in stub and "--target " in stub, "preset argv: %s" % stub.strip()),
+]
+bad = 0
+for good, label in checks:
+    if good:
+        print("ok    quick pty %s" % label)
+    else:
+        print("FAIL  quick pty %s" % label)
+        bad += 1
+sys.exit(1 if bad else 0)
+PY
+then
+  ok "--quick preset run asks only the final confirmation"
+else
+  fail "--quick preset run asks only the final confirmation"
+fi
+
+# ── 12. state detection: existing install warns instead of blind re-install ──
+STATE_T="$WORK/state-target"
+mkdir -p "$STATE_T/.opencode" "$STATE_T/.claude"
+: > "$STATE_T/.qa-home"
+printf '{ "enabledPlugins": { "qa-agent-blueprint@qa-agent-blueprint-marketplace": true } }\n' > "$STATE_T/.claude/settings.json"
+LOG="$WORK/12.log"; resetlog "$LOG"
+if STUB_LOG="$LOG" HARNESS_MODE=plugin bash "$WIZ" --target "$STATE_T" --non-interactive > "$WORK/12.out" 2>&1 && \
+   grep -q "Bestehende Installation" "$WORK/12.out" && grep -q "Moduswechsel erkannt" "$WORK/12.out" && \
+   [ "$(grep -c '^RUN' "$LOG")" = "1" ]; then
+  ok "state detection: existing install → update warning + mode-conflict hint"
+else
+  fail "state detection: existing install → update warning + mode-conflict hint" "log=$(cat "$LOG") out=$(cat "$WORK/12.out")"
 fi
 
 echo
