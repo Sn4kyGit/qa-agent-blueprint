@@ -154,7 +154,7 @@ fi
 # ── 8. spinner failure surfacing: install.sh output must be visible ──
 if STUB_FAIL=1 STUB_LOG="$WORK/x.log" bash "$WIZ" --target "$TARGET" --non-interactive > "$WORK/8.out" 2>&1; then
   fail "failed install exits non-zero" "wizard swallowed the failure"
-elif grep -q "stub says: boom" "$WORK/8.out" && grep -q "fehlgeschlagen" "$WORK/8.out"; then
+elif grep -q "stub says: boom" "$WORK/8.out" && grep -qE "fehlgeschlagen|FAIL \(exit" "$WORK/8.out"; then
   ok "failed install exits non-zero with visible install.sh output"
 else
   fail "failed install surfaces output" "$(cat "$WORK/8.out")"
