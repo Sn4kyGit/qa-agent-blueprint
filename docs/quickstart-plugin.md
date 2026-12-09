@@ -15,14 +15,7 @@ read its AGENTS.md and follow the runbook."*
 
 1. **Node.js LTS (≥ 18)** — nodejs.org or `brew install node`
 2. **Claude Code** — the VS Code extension, or `npm install -g @anthropic-ai/claude-code`
-3. **GitHub auth** — required while the repository is private, for all variants
-   (the marketplace fetch uses git under the hood):
-   ```bash
-   brew install gh && gh auth login   # browser login with an account that has access
-   ```
-   Sanity check: `git ls-remote https://github.com/Sn4kyGit/qa-agent-blueprint.git`
-   must not ask for credentials.
-4. An **empty working folder** — this guide uses `~/qa-workspace`.
+3. An **empty working folder** — this guide uses `~/qa-workspace`.
 
 ## VS Code walkthrough
 
@@ -32,7 +25,7 @@ identical to the CLI. What differs is the starting surface:
 1. **Install the extension**: open VS Code → Extensions (`Cmd+Shift+X`) → search
    "Claude Code" → install. Or from the terminal: `code --install-extension anthropic.claude-code`.
 2. **Open the workspace**: `code ~/qa-workspace` (or File → Open Folder). The
-   plugin installs exactly as in Variant A/B/C below — run the commands in the
+   plugin installs exactly as in Variant A/B/C/D below — run the commands in the
    VS Code integrated terminal (`Ctrl+\`` / `Cmd+\``).
 3. **Start Claude Code**: click the Claude icon in the activity bar, or run
    "Claude Code: Open in New Tab" from the command palette (`Cmd+Shift+P`).
@@ -48,7 +41,18 @@ No VS Code–specific plugin configuration exists; `.mcp.json`,
 `.playwright-mcp.config.json`, and `.env.playwright-secrets` live in the
 workspace folder as on any other surface.
 
-## Variant A — marketplace CLI, no clone
+## Variant A — npx setup, no clone (recommended)
+
+```bash
+mkdir -p ~/qa-workspace && cd ~/qa-workspace
+npx qa-agent-blueprint@latest install --mode plugin --target ~/qa-workspace --yes
+```
+
+Or be walked through it: `npx qa-agent-blueprint@latest setup`. No clone
+needed: the npm package bundles the installer, copies its payload to
+`~/.qa-agent-blueprint/` and registers the plugin from that local directory.
+
+## Variant B — marketplace CLI, no clone
 
 ```bash
 mkdir -p ~/qa-workspace && cd ~/qa-workspace
@@ -60,7 +64,7 @@ claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-mark
 into `.claude/settings.json` there). Restart Claude Code and accept the trust
 dialog.
 
-## Variant B — with clone, installer does the wiring
+## Variant C — with clone, installer does the wiring
 
 ```bash
 git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
@@ -73,7 +77,7 @@ ask one question at a time (mode, JIRA deployment, browser mode, optional
 model lanes) and write only after your confirmation:
 
 ```bash
-~/qa-blueprint/install.sh --target ~/qa-workspace
+~/qa-blueprint/install-wizard.sh --target ~/qa-workspace
 ```
 
 > **`--yes` does not answer the wizard's preference questions.** It skips the
@@ -86,7 +90,7 @@ The installer writes the two settings keys for you, with the **local checkout as
 source** — the code you enabled is the code you can read, and updates are a
 `git pull` away.
 
-## Variant C — manual, no clone
+## Variant D — manual, no clone
 
 ```bash
 mkdir -p ~/qa-workspace/.claude

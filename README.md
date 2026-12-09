@@ -38,7 +38,7 @@ welcome. For security vulnerabilities, see [SECURITY.md](SECURITY.md).
 ## Quick start
 
 ```bash
-# 1. Install (guided wizard — no clone, no GitHub auth)
+# 1. Install (guided wizard — one command, no clone)
 npx qa-agent-blueprint@latest setup
 
 # 2. Restart Claude Code, then onboard your project
@@ -207,9 +207,9 @@ sweeps at the neighboring flows curated there, instead of guessing.
 npx qa-agent-blueprint@latest setup
 ```
 
-No clone, no `gh auth login` — the npm package bundles the installer, copies its
+No clone needed — the npm package bundles the installer, copies its
 payload to `~/.qa-agent-blueprint/` and registers the Claude Code plugin from that
-local directory (the repo being private doesn't matter on this path). Pin a version
+local directory. Pin a version
 (`npx qa-agent-blueprint@x.y.z …`) for reproducible automation runs. Also works via
 `pnpm dlx`, `yarn dlx` and `bunx`. Rerun the same command to update.
 
@@ -278,7 +278,6 @@ Alternating Claude Code and opencode in one QA home, no re-onboarding.
 
 - Node.js ≥ 18 (`brew install node`) — the npx path needs it
 - Claude Code (`npm install -g @anthropic-ai/claude-code`) or opencode (`npm install -g opencode-ai`)
-- GitHub auth (`gh auth login`) — only for the native plugin-commands path while the repo is private
 
 ---
 
@@ -309,17 +308,17 @@ claude plugin update --scope project qa-agent-blueprint
 
 ## What's in the box
 
-![35 Skills — the complete toolbox](docs/images/features.png)
+![37 Skills — the complete toolbox](docs/images/features.png)
 
 | Component | Count | What it does |
 |---|---|---|
-| **Skills** | 35 | Test workflows, bug reports, analysis, reporting, learning, retention, rollup |
+| **Skills** | 37 | Test workflows, bug reports, analysis, reporting, learning, retention, rollup |
 | **Subagents** | 12 | qa-manager, test-executor, test-automator, failure-analyst, bug-reporter (+ cheap/deep lanes), verdict-prosecutor, verdict-defender, verdict-judge |
 | **Hooks** | 4 | SessionStart (bootstrap), PreToolUse (guard), Stop (evidence gate), PostToolUse (audit) |
 | **MCP servers** | 2 | playwright (browser), atlassian (JIRA) |
-| **Always-loaded rules** | 5 | evidence-policy, product-layer, qa-principles, security, token-discipline |
-| **On-demand docs** | 12 | Detailed rules, read when the topic comes up |
-| **Tests** | 30 suites + 200 bun | Fixture battery, manifest conventions, eval cases (67) |
+| **Core rules** | 5 | evidence-policy, product-layer, qa-principles, security, token-discipline (loaded on demand by the rules-loader) |
+| **Rule docs** | 14 | core + testing rules under `docs/rules/`, read when the topic comes up |
+| **Tests** | 34 suites + 200 bun | Fixture battery + conventions, plus 80 eval cases |
 
 ### Skills you'll use most
 
@@ -374,7 +373,7 @@ claude plugin update --scope project qa-agent-blueprint
 
 ## What does it cost to run?
 
-- **Always-loaded context**: ~7k tokens (budget: 8.4k, measured)
+- **Always-loaded context**: ~3.9k tokens (budget: 4k, measured)
 - **Skill bodies**: loaded on demand, ~2-7k tokens per skill
 - **Browser transcripts**: stay inside subagents (never in your context)
 - **Fast Path**: simple tickets skip the manager → fewer tokens
@@ -395,8 +394,8 @@ input tokens (mostly browser interaction) and 5-15k output tokens.
 <summary><b>Not built yet, and honest about it</b></summary>
 
 - Web only (Chromium) as default — mobile/cross-browser via WDIO+Appium is reference-only
-- One ticket per run — `/rollup` reports over existing epic/release evidence, but nothing
-  tests a whole epic in one shot
+- Multi-ticket requests run a verdict per ticket — but nothing explores an
+  entire epic in one shot (`/rollup` reports over existing epic/release evidence)
 - Shared-stage coordination is opt-in — solo is the default; team mode (stage leases,
   data namespaces) must be enabled in `PROJECT.md`
 - No project has been onboarded for real yet — everything is verified against fixtures
@@ -410,13 +409,16 @@ input tokens (mostly browser interaction) and 5-15k output tokens.
 
 ```bash
 # Plugin mode (recommended — nothing copied into your repo)
-claude plugin marketplace add Sn4kyGit/qa-agent-blueprint
-claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-marketplace
+npx qa-agent-blueprint@latest install --mode plugin --target <your-project> --yes
 
 # Or integrate mode (copies files into your repo, reviewable by your team)
-git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
-~/qa-blueprint/install.sh --mode integrate --target <your-project>
+npx qa-agent-blueprint@latest install --mode integrate --target <your-project> --yes
 ```
+
+No clone needed — `npx` bundles the installer. Alternatives: from a clone
+(`~/qa-blueprint/install.sh --mode integrate --target <your-project>`), or the
+native plugin commands (`claude plugin marketplace add Sn4kyGit/qa-agent-blueprint`
++ `claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-marketplace`).
 
 | | Plugin (A) | Integrate (B) |
 |---|---|---|

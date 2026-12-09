@@ -20,7 +20,8 @@ claude plugin update --scope project qa-agent-blueprint   # restart afterwards
   Das Paket bündelt die Payload, kopiert sie nach `~/.qa-agent-blueprint/`
   (Symlinks von opencode/shared-Installationen und das Plugin-Marketplace überleben
   die npm-Cache-Eviction) und registriert sie als **lokales** Claude-Plugin-Marketplace
-  — kein GitHub-Auth nötig, obwohl das Repo privat ist. Veröffentlichung via
+  — ohne Clone und ohne GitHub-Auth (Repo ist öffentlich; der lokale Marketplace
+  macht den Pfad unabhängig vom git-Fetch). Veröffentlichung via
   `.github/workflows/publish-npm.yml` (Tag-Trigger, Version-Agreement + Installer-
   Fixtures als Gate).
 - **Fixture-Suites** — `install-wizard-fixtures.sh` (19 Checks: Env-Vertrag bis ins
@@ -28,15 +29,28 @@ claude plugin update --scope project qa-agent-blueprint   # restart afterwards
   Fehleranzeige, kompletter interaktiver PTY-Run ohne gum) und
   `npx-installer-fixtures.sh` (10 Checks: Command-Routing, argv-Contract,
   Stable-Payload-Copy, Schutz bestehender Home-Verzeichnisse, `doctor`).
+- **Release-Gates erweitert** — `release-check.py` prüft jetzt auch `package.json`
+  (Version + `bin`-Mapping); `release-conventions.sh` verifiziert den npm-Tarball
+  per `npm pack --dry-run`: vollständige Installer-Payload, aber keine Leaks aus
+  `evidence/`, `evals/`, realen `projects/` oder Session-Secrets.
+  Zusätzlich fixture-abgedeckt: `update`-Degradation ohne `claude`-CLI und der
+  komplette **gum-TUI-PTY-Pfad** (bedingt, ohne gum übersprungen).
 
 ### Changed
-- **Eine Wizard-Story** (README + AGENTS.md): `npx … setup` > `install-wizard.sh` >
+- **Eine Wizard-Story** (README, AGENTS.md, quickstart-plugin, quickstart-opencode,
+  overview, integration): `npx … setup` > `install-wizard.sh` >
   `install.sh` als Engine (der eingebaute `--wizard`-Prompt ist Legacy).
   Skill-Profile werden nur noch dort beworben, wo sie greifen (integrate).
 - `install-wizard-fixtures.sh` → `install-builtin-wizard-fixtures.sh` (testet den
   eingebauten Wizard von `install.sh`; die neue Suite testet `install-wizard.sh`).
 - Release-Konvention: `package.json` muss mit `plugin.json`/`marketplace.json`
   übereinstimmen (geprüft in `manifest-conventions.sh` und im npm-Publish-Workflow).
+- **Doku-Konsistenzpass**: Das Repo ist öffentlich — alle „privat → `gh auth login`"-
+  Hinweise entfernt (README, AGENTS.md, Quickstarts, overview). Zahlen an den
+  Repo-Stand angeglichen: 37 Skills, 12 Subagents, 14 Regeln, 34 Fixture-Suiten
+  + 200 bun-Tests, 80 Eval-Cases, 3,9k Always-On-Token (Budget 4.000, gemessen via
+  `scripts/measure_always_on_tokens.py`); „One ticket per run" war seit 0.32.0
+  (Multi-Ticket) veraltet.
 
 ### Fixed
 - **Non-Interactive-Modus ignorierte alle Env-Vars** — die Global-Defaults haben

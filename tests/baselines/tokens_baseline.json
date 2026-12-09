@@ -1,9 +1,9 @@
 {
   "summary": {
-    "always_on_tokens": 3835,
-    "lazy_metadata_tokens": 5680,
-    "lazy_bodies_tokens": 60633,
-    "total_if_everything_loaded": 70148,
+    "always_on_tokens": 3887,
+    "lazy_metadata_tokens": 5712,
+    "lazy_bodies_tokens": 61119,
+    "total_if_everything_loaded": 70718,
     "target_always_on_max": 4000,
     "target_met": true
   },
@@ -11,14 +11,14 @@
     {
       "component": "CLAUDE.md (Router)",
       "path": "CLAUDE.md",
-      "tokens": 1168,
+      "tokens": 1220,
       "always_loaded": true,
-      "size_chars": 6539
+      "size_chars": 6786
     },
     {
       "component": "Core Rules (.claude/rules/core/) \u2014 Lazy",
       "path": ".claude/rules/core",
-      "lazy_tokens": 5158,
+      "lazy_tokens": 5190,
       "always_loaded": false,
       "files": [
         {
@@ -33,8 +33,8 @@
         },
         {
           "name": "qa-principles.md",
-          "tokens": 560,
-          "size_chars": 2919
+          "tokens": 592,
+          "size_chars": 3079
         },
         {
           "name": "security.md",
@@ -53,8 +53,8 @@
       "component": "Skills (metadata at startup, body lazy)",
       "path": ".claude/skills",
       "tokens": 2667,
-      "body_tokens": 60633,
-      "total_if_all_loaded": 63300,
+      "body_tokens": 61119,
+      "total_if_all_loaded": 63786,
       "always_loaded": true,
       "skills": [
         {
@@ -168,8 +168,8 @@
         {
           "name": "qa-report",
           "meta_tokens": 65,
-          "body_tokens": 744,
-          "total_if_loaded": 809
+          "body_tokens": 864,
+          "total_if_loaded": 929
         },
         {
           "name": "re-board",
@@ -204,8 +204,8 @@
         {
           "name": "retro-learn",
           "meta_tokens": 59,
-          "body_tokens": 1482,
-          "total_if_loaded": 1541
+          "body_tokens": 1705,
+          "total_if_loaded": 1764
         },
         {
           "name": "risk-based-testing",
@@ -258,8 +258,8 @@
         {
           "name": "test-ticket",
           "meta_tokens": 80,
-          "body_tokens": 1749,
-          "total_if_loaded": 1829
+          "body_tokens": 1892,
+          "total_if_loaded": 1972
         },
         {
           "name": "visual-testing",

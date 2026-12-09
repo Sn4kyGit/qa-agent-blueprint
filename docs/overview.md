@@ -8,33 +8,33 @@ und einem Lernkreislauf, der erzwungen wird statt erwünscht zu sein.
 Neu hier? Unten beantwortet die Rubrik **Häufige Fragen** in einfacher
 Sprache, wie Gedächtnis, Kosten und Sicherheit funktionieren.
 
-36
+37
 
 Skills
 
-11
+12
 
 Subagents
 
-5+10
+14
 
-Regeln (immer / on demand)
+Regeln (core + testing, lazy)
 
 4
 
 Hooks
 
-Fixtures+145
+34+200
 
-Fixture-Checks + bun-Tests
+Fixture-Suiten + bun-Tests
 
-45
+80
 
 Eval-Cases
 
-8,3k
+3,9k
 
-Token immer geladen: **1.184** (FreeHand Parity ✅)
+Token immer gemessen (Budget 4.000 ✅)
 
 ## Installation
 
@@ -52,10 +52,10 @@ claude plugin marketplace add Sn4kyGit/qa-agent-blueprint
 claude plugin install --scope project qa-agent-blueprint@qa-agent-blueprint-marketplace
 ```
 
-Unter **opencode** (modell-agnostisch, Modell = deine `/models`-Wahl): `install.sh --mode opencode --target <projekt> --yes` vom Clone aus — Details: [Quickstart opencode](https://github.com/Sn4kyGit/qa-agent-blueprint/blob/main/docs/quickstart-opencode.md).
-Für wechselnde Claude-Code- und opencode-Sessions in derselben QA-Home: `install.sh --mode shared` — beide bleiben ohne Re-Onboarding startbereit, `/agentswitch` prüft read-only.
+Unter **opencode** (modell-agnostisch, Modell = deine `/models`-Wahl): `npx qa-agent-blueprint@latest install --mode opencode --target <projekt> --yes` — Details: [Quickstart opencode](https://github.com/Sn4kyGit/qa-agent-blueprint/blob/main/docs/quickstart-opencode.md).
+Für wechselnde Claude-Code- und opencode-Sessions in derselben QA-Home: `npx qa-agent-blueprint@latest install --mode shared --target <projekt> --yes` — beide bleiben ohne Re-Onboarding startbereit, `/agentswitch` prüft read-only.
 
-Ende-zu-Ende verifiziert (claude 2.1.263): registriert 35 Skills, 12 Subagents, 4 Hooks und beide MCP-Server. Solange das Repo privat ist, braucht der Fetch GitHub-Auth (`gh auth login`) — darunter läuft schlicht git. Alternativ: Clone + `install.sh` (siehe README).
+Ende-zu-Ende verifiziert (claude 2.1.263): registriert 37 Skills, 12 Subagents, 4 Hooks und beide MCP-Server. Der `npx`-Weg ist der kürzeste (kein Clone, kein `gh auth login` — das Repo ist öffentlich, der Installer registriert zusätzlich ein lokales Marketplace-Verzeichnis). Alternativen: Plugin-Kommandos oder Clone + `install-wizard.sh`/`install.sh` (siehe README).
 
 ## Der Ablauf
 
@@ -483,7 +483,7 @@ Die Fragen, die im Gespräch immer kommen — beantwortet ohne Fachjargon.
 
 Gar nicht im Kopf — alles liegt als normale Textdateien in deinem Projektordner,
 einsehbar und per Git teilbar. Fünf Schubladen: das **Handbuch** (immer dabei,
-nur die Regeln), die **Fachbücher** (35 Skills, laden nur bei Bedarf), die
+nur die Regeln), die **Fachbücher** (37 Skills, laden nur bei Bedarf), die
 **Projektakte** (Umgebungen, Testuser, Runbooks — einmal eingerichtet), das
 **Lerntagebuch** (Überraschungen aus Läufen) und die **Beweise**
 (Screenshots, Logs — als Datei, nie im Gedächtnis). Der Clou: Am Ende jeder Session
@@ -568,8 +568,8 @@ verbinden — dann `/onboard-project` und das Interview beantworten. Danach hei�
 es nur noch: „Teste *TICKET*." Der Shadow-Modus ist ab Tag eins an — der Agent testet
 vollständig, postet aber nichts, bis du es freigibst.
 
-QA Agent Blueprint · Stand: 30. Oktober 2026 (0.19.0) —
-aktualisiert auf Repo-Stand (35 Skills, 12 Subagents, Fixture-Batterie + 190 bun-Tests, 66 Eval-Cases,
+QA Agent Blueprint · Stand: 9. Dezember 2026 (0.33.0) —
+aktualisiert auf Repo-Stand (37 Skills, 12 Subagents, 34 Fixture-Suiten + 200 bun-Tests, 80 Eval-Cases,
 5 Verdikte, zwei Harnesses — Claude Code als Plugin, opencode per Symlink-Install —,
 Execution Modes mcp-only/hybrid/cli-first mit /recon-Probe, Rotprobe und Beobachtungslauf,
 Keychain-Secrets für Testuser-Logins und JIRA-PAT, wertefreie Credential-Injection via qa-secrets.mjs,

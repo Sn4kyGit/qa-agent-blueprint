@@ -1,7 +1,7 @@
 # Quickstart: opencode on a fresh machine
 
 The opencode path through the blueprint: the same ticket-driven QA Manager +
-Tester (35 skills, 12 agents, evidence gate), running under
+Tester (37 skills, 12 agents, evidence gate), running under
 [opencode](https://opencode.ai) instead of Claude Code — with **your** choice
 of model. The blueprint pins none: the model is whatever you pick in
 `/models` (docs/opencode-port-plan.md, D6).
@@ -16,9 +16,9 @@ in the blueprint checkout. Only your own data (`projects/`, `memory/`,
 
 1. **Node.js LTS (≥ 18)** — nodejs.org or `brew install node`
 2. **opencode** — `npm install -g opencode-ai` (https://opencode.ai)
-3. **Git** — required while the repository is private (clone access):
-   `git ls-remote https://github.com/Sn4kyGit/qa-agent-blueprint.git` must not
-   ask for credentials (`brew install gh && gh auth login` covers this).
+3. **Git** — only for the clone-based variant (the npx path needs none); the
+   repo is public: `git ls-remote https://github.com/Sn4kyGit/qa-agent-blueprint.git`
+   must not ask for credentials.
 4. An **empty working folder** — this guide uses `~/qa-workspace`.
 
 ## The easiest way: tell your agent
@@ -30,10 +30,21 @@ paste:
 > project. Read its **AGENTS.md** first and follow the opencode runbook there —
 > then tell me which steps need me (provider connect, JIRA auth, onboarding).
 
-The agent clones the repo, runs the installer, and hands back exactly the
+The agent runs the installer (npx or clone) and hands back exactly the
 steps only a human can do (provider connect, JIRA OAuth/PAT, browser mode).
 
-## Install (manual)
+## Install (npx, recommended)
+
+```bash
+mkdir -p ~/qa-workspace
+npx qa-agent-blueprint@latest install --mode opencode --target ~/qa-workspace --yes
+```
+
+No clone needed — the npm package bundles the installer and keeps its
+payload in `~/.qa-agent-blueprint/` (survives npm-cache eviction). All commands
+(`setup`, `doctor`, `update`, …): README → Install.
+
+## Install (manual, from a clone)
 
 ```bash
 git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
@@ -45,7 +56,7 @@ Or let the **guided wizard** ask one question at a time (mode, JIRA deployment,
 browser mode, optional model lanes) and write only after your confirmation:
 
 ```bash
-~/qa-blueprint/install.sh --target ~/qa-workspace
+~/qa-blueprint/install-wizard.sh --target ~/qa-workspace
 ```
 
 > **`--yes` does not answer the wizard's preference questions** — it skips the
@@ -184,7 +195,7 @@ In `~/qa-workspace`:
 opencode run "list your available skills"
 ```
 
-should show the 35 blueprint skills, and `/test-ticket` `/retest-bug`
+should show the 37 blueprint skills, and `/test-ticket` `/retest-bug`
 `/qa-report` etc. should appear as commands. The evidence gate is active from
 the first session: a JIRA write without fresh evidence is blocked with
 `QA_EVIDENCE_MISSING:`.

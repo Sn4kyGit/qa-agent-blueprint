@@ -44,6 +44,12 @@ confirmation before anything is written. The wizard fills in exactly the flags
 above and then runs the identical code path — an interactive install and a
 flag-driven one produce the same result.
 
+> `install-wizard.sh` (and `npx qa-agent-blueprint@latest setup`) is the TUI
+> wizard on top of this engine: the same decisions plus multi-client setup and
+> — for `integrate` installs — a skill profile, ending by passing exactly these
+> flags to `install.sh`. The embedded prompt described here is the legacy TTY
+> fallback.
+
 What it asks, with its defaults:
 
 | Question | Options | Default |

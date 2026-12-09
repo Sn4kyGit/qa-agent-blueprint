@@ -35,9 +35,9 @@ If a harness cannot run the first four rows, it is not a supported surface —
 
 ## Setup — guided wizard, or two commands (verified end-to-end 2026-09-07, claude 2.1.263)
 
-**npx path (shortest — no clone, no GitHub auth).** The npm package bundles the
+**npx path (shortest — no clone).** The npm package bundles the
 whole installer and registers the plugin from a local `~/.qa-agent-blueprint/`
-payload, so the private-repo `gh auth login` step is not needed on this path:
+payload:
 
 ```bash
 npx qa-agent-blueprint@latest setup                              # human: guided TUI
@@ -94,8 +94,7 @@ git clone https://github.com/Sn4kyGit/qa-agent-blueprint.git ~/qa-blueprint
 `opencode` at the mode question; `--yes` takes the defaults as above and needs
 explicit `--jira`/`--browser`/`--model-setup` flags for anything else.)
 
-(private repo → clone needs GitHub auth on the machine, see "Missing
-prerequisites" below — `gh auth login` is the one human step there.)
+(The repo is public — plain git, no auth needed.)
 
 The installer symlinks `.opencode/{ROUTER.md,agents,commands,plugins}` plus
 compat links (`.claude`, `docs`, `.agents`) into the consumer and merges
@@ -120,9 +119,8 @@ checks that layout read-only.
 - `--scope project` enables the plugin only in this project (writes one key
   into `.claude/settings.json`). Drop the flag for user scope (all projects —
   note the PreToolUse guard hook then fires in *every* repo).
-- While the repo is **private**, the fetch needs GitHub auth on the machine
-  (`gh auth login`, or any git credential with access) — it is git under the
-  hood. Check first: `git ls-remote https://github.com/Sn4kyGit/qa-agent-blueprint.git`
+- The repo is **public** — the fetch needs no auth (it is git under the hood).
+  Sanity check: `git ls-remote https://github.com/Sn4kyGit/qa-agent-blueprint.git`
   must not prompt.
 
 ### Missing prerequisites? Install them yourself.
@@ -131,9 +129,6 @@ You are an agent — act like one. Check and, with the user's OK, install:
 
 - **Node.js ≥ 18** (`node --version`) → `brew install node`
 - **Claude Code** (`claude --version`) → `npm install -g @anthropic-ai/claude-code`
-- **GitHub auth** (private repo) → `brew install gh`, then `gh auth login` is
-  the ONE step you cannot do: it opens a browser. Hand it to the human, wait,
-  then verify with the `git ls-remote` check above.
 - **`uv`** (`uv --version`) → `brew install uv` — only needed when the user's
   JIRA is self-hosted (see below).
 
