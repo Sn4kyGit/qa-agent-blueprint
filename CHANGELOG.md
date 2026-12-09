@@ -8,7 +8,7 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
-## [Unreleased]
+## [0.34.1] — 2026-12-09
 
 ### Changed
 - **npm-Publish via Trusted Publishing (OIDC)** statt langlebigem `NPM_TOKEN`:
@@ -17,6 +17,11 @@ claude plugin update --scope project qa-agent-blueprint   # restart afterwards
   `prepublishOnly` lässt die Installer-Fixtures auch bei manuellen Publishes
   laufen. Bootstrap: der allererste Publish eines Pakets muss manuell erfolgen
   (npm bindet Trusted Publisher nur an existierende Pakete).
+
+### Fixed
+- `install-wizard-fixtures.sh`: die Fehler-Output-Assertion deckte nur den
+  gum-Pfad ab (`fehlgeschlagen`), der No-gum-Fallback druckt `FAIL (exit …)` —
+  die CI-Battery brach auf Ubuntu (ohne gum), während macOS (mit gum) grün war.
 
 ## [0.34.0] — 2026-12-09
 
