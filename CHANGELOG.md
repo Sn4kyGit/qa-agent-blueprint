@@ -8,6 +8,16 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
+## [Unreleased]
+
+### Changed
+- **npm-Publish via Trusted Publishing (OIDC)** statt langlebigem `NPM_TOKEN`:
+  `.github/workflows/publish-npm.yml` publiziert mit `id-token: write`,
+  Node 24 (npm ≥ 11.5.1) und ohne jedes Token — inkl. automatischer Provenance.
+  `prepublishOnly` lässt die Installer-Fixtures auch bei manuellen Publishes
+  laufen. Bootstrap: der allererste Publish eines Pakets muss manuell erfolgen
+  (npm bindet Trusted Publisher nur an existierende Pakete).
+
 ## [0.34.0] — 2026-12-09
 
 ### Added

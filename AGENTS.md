@@ -398,8 +398,17 @@ release, run `claude plugin marketplace update qa-agent-blueprint-marketplace`
 `validate`). Then `claude plugin tag --push -m "%s"`. The tag command
 validates manifest agreement and refuses a dirty tree. The tag also triggers
 `.github/workflows/publish-npm.yml`, which publishes the npm package (the npx
-installer payload) after re-checking version agreement and running the two
-installer fixture suites — it needs the `NPM_TOKEN` repo secret. Finally create the
+installer payload) via **npm Trusted Publishing (OIDC)** — no npm token lives on
+GitHub; npm only accepts publishes from this exact workflow (trusted-publisher
+config in the package settings on npmjs.com: org `Sn4kyGit`, repo
+`qa-agent-blueprint`, workflow `publish-npm.yml`, allowed action `npm publish`).
+A new trusted-publisher config must complete its first OIDC publish within 2
+days. Bootstrap: the very first publish of a package cannot use OIDC (npm binds
+trusted publishers to existing packages only) — publish it manually once
+(`npm login` + `npm publish --access public`), then configure the trusted
+publisher and harden the package (Publishing access → "Require two-factor
+authentication and disallow tokens"). The workflow re-checks version agreement
+and runs the two installer fixture suites before publishing. Finally create the
 GitHub release. The release notes are **reader-friendly prose, not the raw
 changelog**: one-sentence headline, then "Warum" (the problem in plain
 language), "Was sich ändert" (what the user notices), "Außerdem" (minor

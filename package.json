@@ -34,6 +34,7 @@
     "access": "public"
   },
   "scripts": {
+    "prepublishOnly": "bash .claude/hooks/tests/install-wizard-fixtures.sh && bash .claude/hooks/tests/npx-installer-fixtures.sh",
     "test": "bash .claude/hooks/tests/install-wizard-fixtures.sh && bash .claude/hooks/tests/npx-installer-fixtures.sh"
   },
   "files": [
