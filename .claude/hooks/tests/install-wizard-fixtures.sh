@@ -251,6 +251,98 @@ else
   fail "interactive PTY run (fallback UI) end-to-end"
 fi
 
+# ── 10. interactive PTY run through the real gum TUI (skipped without gum) ──
+if command -v gum >/dev/null 2>&1; then
+  if python3 - "$WIZ" "$ROOT" "$TARGET" "$WORK/10.log" <<'PY'
+import fcntl, os, pty, select, struct, sys, termios, time
+
+wiz, root, target, stub_log = sys.argv[1:5]
+open(stub_log, "w").close()
+
+env = os.environ.copy()
+env["STUB_LOG"] = stub_log
+env["TERM"] = "xterm-256color"
+
+# gum answers: Enter confirms the highlighted choice, confirm takes one key
+steps = [
+    ("Harness wählen", "\r"),             # first choice = Claude Code Plugin
+    ("Wie viele Projekte", "\r"),         # first choice = single project
+    ("Projekt-Key", "SHOP\r"),            # input
+    ("Wo läuft euer JIRA", "\r"),         # first choice = Cloud
+    ("Soll der Browser", "\x1b[B\r"),     # down + enter = headless
+    ("Model-Lanes", "n"),                 # confirm: no
+    ("Installation so ausführen", "y"),   # confirm: yes
+]
+
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(root)
+    os.execvpe("bash", ["bash", wiz, "--target", target], env)
+
+fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+
+out = b""
+sent = 0
+status = None
+deadline = time.time() + 30
+while time.time() < deadline:
+    r, _, _ = select.select([fd], [], [], 0.5)
+    if r:
+        try:
+            chunk = os.read(fd, 4096)
+        except OSError:
+            break
+        if not chunk:
+            break
+        out += chunk
+        if sent < len(steps) and steps[sent][0].encode() in out:
+            os.write(fd, steps[sent][1].encode())
+            sent += 1
+    done, st = os.waitpid(pid, os.WNOHANG)
+    if done:
+        status = st
+        break
+
+if status is None:
+    for _ in range(20):
+        done, st = os.waitpid(pid, os.WNOHANG)
+        if done:
+            status = st
+            break
+        time.sleep(0.1)
+
+if status is None:
+    os.kill(pid, 9)
+    os.waitpid(pid, 0)
+    print("FAIL  gum pty: wizard did not finish within 30s")
+    print("      sent %d/%d inputs; output tail: %s" % (sent, len(steps), out[-500:].decode("utf-8", "replace")))
+    sys.exit(1)
+
+stub = open(stub_log).read()
+checks = [
+    (sent == len(steps), "all prompts answered (%d/%d)" % (sent, len(steps))),
+    (os.waitstatus_to_exitcode(status) == 0, "wizard exit 0"),
+    ("--mode plugin" in stub and "--jira cloud" in stub and "--browser headless" in stub
+     and "--model-setup skip" in stub, "install.sh argv: %s" % stub.strip()),
+]
+bad = 0
+for good, label in checks:
+    if good:
+        print("ok    gum pty %s" % label)
+    else:
+        print("FAIL  gum pty %s" % label)
+        bad += 1
+sys.exit(1 if bad else 0)
+PY
+  then
+    ok "interactive PTY run (gum TUI) end-to-end"
+  else
+    fail "interactive PTY run (gum TUI) end-to-end"
+  fi
+else
+  echo "ok    gum PTY run skipped (gum not installed)"
+fi
+
 echo
 if [ "$FAILS" -eq 0 ]; then
   echo "all fixtures passed"

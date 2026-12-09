@@ -18,6 +18,7 @@ make_fixture() {
   cp -R "$ROOT/.claude/skills" "$target/.claude/"
   cp "$ROOT/NOTICE" "$target/"
   cp "$ROOT/install.sh" "$target/"
+  cp "$ROOT/package.json" "$target/"
   cp "$ROOT/docs/integration.md" "$target/docs/"
   cp "$ROOT/opencode/opencode.template.jsonc" "$target/opencode/"
 }
@@ -69,6 +70,53 @@ elif grep -q "do not cover adapted path .claude/scripts/qa-test-code-scan.mjs" "
 else
   echo "FAIL  missing adapted-path notice failed for an unexpected reason"
   fails=$((fails+1))
+fi
+# npm payload guard: the published tarball must carry the installer payload and
+# never leak QA data (evidence/, real projects/), evals or session secrets.
+if command -v npm >/dev/null 2>&1; then
+  if python3 - "$ROOT" <<'PY'
+import json, pathlib, subprocess, sys
+
+root = pathlib.Path(sys.argv[1])
+res = subprocess.run(["npm", "pack", "--dry-run", "--json"], cwd=root, capture_output=True, text=True)
+if res.returncode != 0:
+    print("FAIL  npm pack --dry-run failed")
+    print(res.stderr[-400:])
+    sys.exit(1)
+files = {entry["path"] for entry in json.loads(res.stdout)[0]["files"]}
+
+required = [
+    "install.sh", "install-wizard.sh", "bin/qa-blueprint.mjs", "package.json",
+    ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+    "opencode/opencode.template.jsonc", "memory/INDEX.md", "NOTICE", "LICENSE",
+]
+required_prefixes = [".claude/skills/", ".claude/hooks/", "opencode/", "docs/", "install/", "projects/_template/", "projects/EXAMPLE/"]
+
+problems = []
+problems += [f"missing {f}" for f in required if f not in files]
+problems += [f"missing prefix {p}" for p in required_prefixes if not any(f.startswith(p) for f in files)]
+
+for f in sorted(files):
+    if f.startswith(("evidence/", "evals/", "tests/", "src/", ".github/", "node_modules/", ".git/")):
+        problems.append(f"leak {f}")
+    if f in (".env", ".env.playwright-secrets", ".playwright-mcp.config.json", "opencode.json"):
+        problems.append(f"leak {f}")
+    if f.startswith("projects/") and not f.startswith(("projects/_template/", "projects/EXAMPLE/")):
+        problems.append(f"leak {f}")
+
+if problems:
+    for p in problems[:15]:
+        print(f"FAIL  npm payload {p}")
+    sys.exit(1)
+print(f"ok    npm payload clean and complete ({len(files)} files)")
+PY
+  then
+    :
+  else
+    fails=$((fails+1))
+  fi
+else
+  echo "ok    npm payload guard skipped (npm not available)"
 fi
 if [ "$fails" -eq 0 ]; then
   echo "all fixtures passed"

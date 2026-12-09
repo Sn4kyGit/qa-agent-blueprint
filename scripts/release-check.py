@@ -87,6 +87,19 @@ def check_versions(root, report):
         report.fail("plugin.json and marketplace.json versions must agree")
     else:
         report.ok("plugin and marketplace versions agree")
+    package_path = root / "package.json"
+    if not package_path.exists():
+        report.fail("package.json missing (the npx installer payload is release surface)")
+    else:
+        package = read_json(package_path)
+        if package.get("version") != version:
+            report.fail("package.json version must match plugin.json")
+        else:
+            report.ok("package.json version matches plugin.json")
+        if (package.get("bin") or {}).get("qa-blueprint") != "bin/qa-blueprint.mjs":
+            report.fail("package.json must map bin qa-blueprint to bin/qa-blueprint.mjs")
+        else:
+            report.ok("package.json bin maps qa-blueprint")
     template = (root / "opencode" / "opencode.template.jsonc").read_text(encoding="utf-8")
     match = re.search(r"(?m)^//\s*blueprint-version:\s*(\S+)\s*$", template)
     if not match or match.group(1) != version:

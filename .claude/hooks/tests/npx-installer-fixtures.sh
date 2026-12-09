@@ -148,6 +148,14 @@ else
   fail "doctor reports prerequisites and payload" "$(cat "$WORK/8.out")"
 fi
 
+# ── 9. update degrades gracefully when the claude CLI is missing ──
+if env PATH=/usr/bin:/bin QA_BLUEPRINT_ROOT="$STUB" "$(command -v node)" "$BIN" update > "$WORK/9.out" 2>&1 && \
+   grep -q "claude CLI not found" "$WORK/9.out" && grep -q "install --mode" "$WORK/9.out"; then
+  ok "update degrades gracefully without claude CLI"
+else
+  fail "update degrades gracefully without claude CLI" "$(cat "$WORK/9.out")"
+fi
+
 echo
 if [ "$FAILS" -eq 0 ]; then
   echo "all fixtures passed"
