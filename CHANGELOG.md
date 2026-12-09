@@ -8,7 +8,7 @@ claude plugin marketplace update qa-agent-blueprint-marketplace
 claude plugin update --scope project qa-agent-blueprint   # restart afterwards
 ```
 
-## [Unreleased]
+## [0.35.0] — 2026-12-10
 
 ### Added
 - **Wizard-UX (Runde 1 der Wizard-Optimierung)**:
