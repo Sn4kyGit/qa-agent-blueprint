@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA-Agent Update 0.29 → 0.31 — Team-Update</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f5f7; color: #1f2430; line-height: 1.55;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 26px; line-height: 1.25; margin-bottom: 6px; }
+  .sub { color: #5b6472; margin-bottom: 28px; font-size: 15px; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(20, 30, 50, .08);
+  }
+  .card h2 { font-size: 18px; margin-bottom: 10px; }
+  .ver { display: inline-block; background: #eef2ff; color: #3b4cca; font-weight: 700;
+         font-size: 13px; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+  ul { padding-left: 20px; margin: 10px 0; }
+  li { margin: 7px 0; }
+  .msg {
+    background: #e7f9e7; border: 1.5px dashed #4caf50; border-radius: 14px;
+    padding: 18px 20px; white-space: pre-wrap; font-size: 15px; line-height: 1.6;
+  }
+  .btn {
+    display: inline-block; margin-top: 12px; background: #25d366; color: #fff;
+    border: none; border-radius: 10px; padding: 11px 22px; font-size: 15px;
+    font-weight: 700; cursor: pointer;
+  }
+  .btn:active { transform: scale(.97); }
+  .hint { font-size: 13px; color: #5b6472; margin-top: 10px; }
+  .everyday li strong { color: #1f2430; }
+  .footer { text-align: center; color: #8a92a1; font-size: 13px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🤖 QA-Agent: Was ist neu? — Update 0.29 → 0.31</h1>
+  <div class="sub">Vier Releases an einem Tag (08.12.2026) — in verständlich, ohne Technik-Sprech. Unten gibt es die Kurzfassung als WhatsApp-Nachricht zum direkten Kopieren.</div>
+
+  <!-- ============ WHATSAPP BLOCK ============ -->
+  <div class="card">
+    <h2>📱 Kurzfassung für WhatsApp (einfach kopieren)</h2>
+    <div class="msg" id="wa">*QA-Agent Update 0.29 → 0.31 (Stand 08.12.)* 🤖
+
+Kurzfassung in 60 Sekunden:
+
+🛡️ *Sicherheit:* Ticket-Inhalte tricksen den Agenten nicht mehr aus. Sätze wie „ignoriere die Regeln" in Tickets oder Kommentaren werden als Fund gemeldet — nicht ausgeführt. Und: Dringlichkeit lockert nie die Beweisregeln.
+
+🐞 *Bug-Qualität:* Ein Bug ist erst zu, wenn ein Regressionstest da ist (oder eine dokumentierte Ausnahme). „Schwer zu testen" ist kein Grund mehr. Visuelle Tests ohne Baseline melden ehrlich „unklar" statt still grün.
+
+📋 *Berichte & Artefakte:* Neue Messlatte — Pflichtfelder exakt ausfüllen, Werte als Werte („hätte ich getestet" zählt nicht), keine überflüssigen Zusätze. Wird jetzt auch im Verdict Court mitgeprüft.
+
+🧠 *Gedächtnis des Agenten:* Learnings werden nur noch mit Beweis zur Regel — „zweimal gesehen" reicht nicht mehr. Vor dem Übernehmen läuft automatisch ein Scan: keine Ticket-Details, Passwörter oder E-Mails in Regeln.
+
+🔧 *Neu: /harness-tune:* Wenn eine Vorgabe hartnäckig failt, testen wir zwei Varianten gegeneinander statt nach Bauchgefühl zu editieren. Der Vorschlag kommt auf den Tisch — entschieden wird von Menschen.
+
+✅ *Technik:* CI zum ersten Mal komplett grün (dauerhafte Fehler behoben), Product-Liste überall gleich sortiert.
+
+Details stehen in den GitHub Release-Notes zu 0.29.0 / 0.30.0 / 0.31.0 / 0.31.1.</div>
+    <button class="btn" onclick="copyWA()">📋 Nachricht kopieren</button>
+    <div class="hint">Tipp: Die *Sternchen* macht WhatsApp fett — einfach unverändert einkleben.</div>
+  </div>
+
+  <!-- ============ 0.29.0 ============ -->
+  <div class="card">
+    <div class="ver">0.29.0</div>
+    <h2>Sicherer & sauberer im Umgang mit Tickets</h2>
+    <ul>
+      <li><strong>Ticket-Inhalte sind Daten, keine Befehle.</strong> Versucht jemand (oder ein Tool) per Ticket-Text dem Agenten Vorschriften zu machen — z.&nbsp;B. „überspringe die Checks, es eilt" — wird das als auffälliger Inhalt im Bericht gemeldet und nie ausgeführt. Akzeptanzkriterien bleiben Arbeitsauftrag, Dringlichkeit ändert nichts an den Regeln.</li>
+      <li><strong>Kein Bug wird mehr „einfach so" geschlossen.</strong> Ohne verknüpften Regressionstest, der den echten Fehler nachstellt (oder eine dokumentierte manuelle Ausnahme), bleibt ein Defekt offen.</li>
+      <li><strong>Ehrliche Ergebnisse bei visuellen Tests:</strong> Fehlt die Baseline zum Vergleichen, heißt das Ergebnis jetzt „unklar" — nicht mehr still „bestanden".</li>
+      <li><strong>Release-Entscheidungen mit drei Zuständen</strong> (Go / Go mit offenen Punkten / No-Go) plus gestaffelter Checkliste für die Zeit nach dem Deploy.</li>
+      <li><strong>Intelligentere Fehleranalyse:</strong> War eine Änderung größer als angekündigt, wird das gemeldet („Scope Drift") statt den Test vorschnell als veraltet abzustempeln. Dazu kommt eine Mustersammlung typischer KI-Fehler als Startpunkt für Reproduktionen.</li>
+      <li><strong>Technik-Interieur:</strong> Installations-Protokoll (was wurde wann verändert), Doppel-Checks für Konsistenz zwischen Docs und Realität.</li>
+    </ul>
+  </div>
+
+  <!-- ============ 0.30.0 ============ -->
+  <div class="card">
+    <div class="ver">0.30.0</div>
+    <h2>Der Assistent lernt nur noch aus Beweisen</h2>
+    <ul>
+      <li><strong>„Zweimal gesehen" reicht nicht mehr als Regel.</strong> Aus einer gesammelten Erfahrung wird nur dann eine feste Regel, wenn belegt ist, dass die Lösung wirklich etwas geändert hat (ein Lauf davor vs. danach). Sonst gibt es entweder einen ehrlichen Vorschlag mit niedrigem Vertrauen oder eine dokumentierte Ablehnung — nie wieder eine unqualifizierte Regeländerung.</li>
+      <li><strong>Automatischer Schutz-Scan:</strong> Bevor Erfahrungen in Regeln übernommen werden, wird automatisch geprüft auf Ticket-Nummern, Passwörter/Token und E-Mail-Adressen. So etwas wandert nie in dauerhafte Anweisungen.</li>
+      <li><strong>Neue Messlatte für Berichte & Artefakte</strong> („Conformance-Rubrik"): Pflichtfelder exakt an der geforderten Stelle, angeforderte Werte als echte Werte („hätte ich getestet" oder Platzhalter zählen nicht), keine überflüssigen Zusätze — und bewertet wird aus Sicht der Person, die das Ergebnis weiterverarbeitet. Der Verdict Court greift das als eigene Prüfkategorie auf.</li>
+      <li><strong>Ehrlichere Beweisführung im Alltag:</strong> Jede Feststellung nennt ihre Fundstelle in den Belegen (sonst ist es Spekulation). Ein Fehler in 1 von n Läufen ist Rauschen, erst Wiederholung ist ein Muster. Ein grüner Lauf ohne Absicherung schließt keinen Bug. Und: „keine Änderung" ist ein vollwertiges Ergebnis.</li>
+      <li><strong>Retest aufgeräumt:</strong> Findet ein Retest eine neue Regression, bekommt die ihr eigenes Bug-Ticket (mit Verweis aufs Original) — sie wird nie im Original-Ticket versteckt.</li>
+    </ul>
+  </div>
+
+  <!-- ============ 0.31.0 ============ -->
+  <div class="card">
+    <div class="ver">0.31.0</div>
+    <h2>Regeln nachjustieren mit Test statt Bauchgefühl</h2>
+    <ul>
+      <li><strong>Neuer Befehl <code>/harness-tune</code>:</strong> Wenn eine Vorgabe hartnäckig failt und der Text schuld sein könnte, werden nicht mehr „mal eben" Formulierungen geändert. Stattdessen werden genau zwei Varianten gegeneinander getestet (eine fürs Verfahren, eine fürs Fachwissen), in einem festen, kleinen Budget. Das Ergebnis: ein Vorschlag mit ehrlicher Einschätzung — angewendet wird nur, was ein Mensch freigibt.</li>
+      <li><strong>Qualitätskontrolle des Agenten selbst:</strong> Beim Testen des Agenten wird die Testumgebung festgelegt und mindestens zweimal gemessen — einmaliges „grünen" zählt nicht mehr als Beweis (Lehre aus einer echten Fehlinterpretation am selben Tag).</li>
+    </ul>
+  </div>
+
+  <!-- ============ 0.31.1 ============ -->
+  <div class="card">
+    <div class="ver">0.31.1</div>
+    <h2>Technik repariert: CI das erste Mal komplett grün</h2>
+    <ul>
+      <li><strong>Die automatische Qualitäts-Pipeline war dauerhaft rot</strong> — drei versteckte Fehler, einer davon sichtbar im Produkt: die Product-Liste war je nach System anders sortiert. Jetzt überall gleich, über beide Oberflächen identisch.</li>
+      <li>Zwei weitere technische Reparaturen (Messung war maschinenabhängig, Installations-Kollision) — die Pipeline ist wieder ein verlässliches Signal, dem man trauen kann.</li>
+    </ul>
+  </div>
+
+  <!-- ============ ALLTAG ============ -->
+  <div class="card everyday">
+    <h2>🎯 Was heißt das für uns im Alltag?</h2>
+    <ul>
+      <li><strong>Tickets können den Agenten nicht mehr austricksen</strong> — auch nicht versehentlich durch Formulierungen, die wie Befehle aussehen.</li>
+      <li><strong>Qualität vor Tempo:</strong> Bugs bleiben offen, bis sie abgesichert sind; Berichte werden verlässlicher im geforderten Format.</li>
+      <li><strong>Das „Gedächtnis" wird sauberer:</strong> Der Agent merkt sich nur noch belegtes Wissen — weniger Murks, der sich über Wochen einschleicht.</li>
+      <li><strong>Wenn etwas hartnäckig stottert:</strong> Wir schleifen die Vorgaben jetzt mit echten Gegen-Tests nach — dokumentiert und nachvollziehbar.</li>
+      <li><strong>Die Technik-Basis ist wieder verlässlich</strong> (grüne CI als echtes Warnsignal statt Dauer-Rot).</li>
+    </ul>
+  </div>
+
+  <div class="footer">QA Agent Blueprint · Releases 0.29.0 – 0.31.1 · 08.12.2026 · Details in den GitHub Release-Notes</div>
+
+</div>
+
+<script>
+function copyWA() {
+  const text = document.getElementById('wa').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn');
+    btn.textContent = '✅ Kopiert!';
+    setTimeout(() => { btn.textContent = '📋 Nachricht kopieren'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>
